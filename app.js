@@ -60,6 +60,7 @@ subscribePush();
 const socket = io();
 let currentUser = JSON.parse(localStorage.getItem('vaiper_user')||'null');
 let allUsers = [];
+let searchCache = [];
 async function fillVaiperUsers(){
   let dl = document.getElementById('vaiperUsers');
   if(dl){
@@ -168,7 +169,6 @@ socket.on('online-users', (list) => {
   onlineUsersList.forEach(u => { if(!list.map(x=>x.username||x).includes(u)) lastSeenMap[u] = Date.now(); });
   onlineUsersList = list.map(u => u.username || u);
   document.getElementById('onlineCount').innerText = list.length;
-  list.forEach(u=>{ if(!allUsers.find(x=>x.username===u.username)) allUsers.push(u); });
   if(currentUser) loadUsers();
   fillVaiperUsers();
 });
@@ -274,8 +274,21 @@ async function loadUsers(){
     if(fresh) selectedUser = fresh;
   }
   const q=(document.getElementById('searchUser')?.value||'').toLowerCase();
-  const list=allUsers.filter(u=>String(u.id)!==String(currentUser.id) && String(u.username)!==String(currentUser.username) && (u.name.toLowerCase().includes(q)||u.username.toLowerCase().includes(q)));
-  if(allUsers.length<=1) document.getElementById('userList').innerHTML='<p>Friend ni kuda Vaiper lo Signup cheyinchu! Vere phone lo open chesi Signup chey!</p>';
+  let list=allUsers.filter(u=>String(u.id)!==String(currentUser.id) && String(u.username)!==String(currentUser.username) && (u.name.toLowerCase().includes(q)||u.username.toLowerCase().includes(q)));
+  if(q){
+    try{
+      const sr = await fetch('/api/users');
+      const su = await sr.json();
+      searchCache = su;
+      su.forEach(u=>{
+        if(String(u.id)===String(currentUser.id) || String(u.username)===String(currentUser.username)) return;
+        if(((u.name||'').toLowerCase().includes(q)||(u.username||'').toLowerCase().includes(q))){
+          if(!list.find(x=>String(x.id)===String(u.id))) list.push(u);
+        }
+      });
+    }catch(e){}
+  }
+  if(list.length===0) document.getElementById('userList').innerHTML='<p>Friend ni kuda Vaiper lo Signup cheyinchu! Vere phone lo open chesi Signup chey!</p>';
   else document.getElementById('userList').innerHTML=list.map(u=>`<div onclick="openChatUser('${u.id}')" style="padding:14px;cursor:pointer;border-bottom:1px solid #eee;display:flex;align-items:center;gap:10px"><div style="width:40px;height:40px;border-radius:50%;background:#a855f7;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;overflow:hidden;flex-shrink:0">${(u.profilePic||u.profile_pic||u.avatar)?`<img src="${u.profilePic||u.profile_pic||u.avatar}" style="width:100%;height:100%;object-fit:cover">`:u.name[0].toUpperCase()}</div><div style="flex:1"><b>${u.name}</b><br><small>@${u.username}</small></div><span style="color:${onlineUsersList.includes(u.username)?'#22c55e':'#999'}">${onlineUsersList.includes(u.username)?'• Online':'• Offline'}</span></div>`).join('');
   let savedId = localStorage.getItem('vaiper_selected');
   if(savedId && !selectedUser){
@@ -284,7 +297,8 @@ async function loadUsers(){
   }
 }
 function openChatUser(id){
-  isAIChat=false; selectedUser=allUsers.find(u=>String(u.id)===String(id) || String(u.username)===String(id));
+  isAIChat=false; selectedUser=allUsers.find(u=>String(u.id)===String(id) || String(u.username)===String(id)) || searchCache.find(u=>String(u.id)===String(id) || String(u.username)===String(id));
+  if(selectedUser && !allUsers.find(u=>String(u.id)===String(selectedUser.id))) allUsers.push(selectedUser);
   if(!selectedUser) return alert('User dorakaledu - Refresh chey!');
   localStorage.setItem('vaiper_selected', String(selectedUser.id));
   isFollowing=follows.some(f=>String(f.from)===String(currentUser.id) && String(f.to)===String(id));
