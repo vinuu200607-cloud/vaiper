@@ -26,10 +26,10 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname)));
 
 const db = mysql.createPool({
-  host: 'YOUR_DB_HOST',
+  host: 'mysql-3376badd-vaiper.g.aivencloud.com',
   port: 20428,
-  user: 'YOUR_DB_USER',
-  password: 'YOUR_DB_PASSWORD',
+  user: 'avnadmin',
+  password: 'AVNS_4AE-oqpyrBC7nNcAbJv',
   database: 'defaultdb',
   ssl: { rejectUnauthorized: false },
   waitForConnections: true,
