@@ -101,6 +101,14 @@ app.get('/api/my-chats/:userId', async (req,res) => {
   );
   res.json(rows);
 });
+app.get('/api/search-users', async (req,res) => {
+  const q = '%' + (req.query.q || '') + '%';
+  const [rows] = await db.query(
+    'SELECT id, name, username FROM users WHERE name LIKE ? OR username LIKE ? LIMIT 10',
+    [q, q]
+  );
+  res.json(rows);
+});
 
 app.get('/api/posts', async (req,res) => {
   const [rows] = await db.query('SELECT * FROM posts ORDER BY id DESC');
