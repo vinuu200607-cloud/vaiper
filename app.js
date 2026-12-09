@@ -288,7 +288,7 @@ async function loadUsers(){
       });
     }catch(e){}
   }
-  if(list.length===0) document.getElementById('userList').innerHTML='<p>Search and Find ur Friend's id and Chat!</p>';
+  if(list.length===0) document.getElementById('userList').innerHTML='<p>Search and Find ur Friend\'s id and Chat!</p>';
   else document.getElementById('userList').innerHTML=list.map(u=>`<div onclick="openChatUser('${u.id}')" style="padding:14px;cursor:pointer;border-bottom:1px solid #eee;display:flex;align-items:center;gap:10px"><div style="width:40px;height:40px;border-radius:50%;background:#a855f7;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;overflow:hidden;flex-shrink:0">${(u.profilePic||u.profile_pic||u.avatar)?`<img src="${u.profilePic||u.profile_pic||u.avatar}" style="width:100%;height:100%;object-fit:cover">`:u.name[0].toUpperCase()}</div><div style="flex:1"><b>${u.name}</b><br><small>@${u.username}</small></div><span style="color:${onlineUsersList.includes(u.username)?'#22c55e':'#999'}">${onlineUsersList.includes(u.username)?'• Online':'• Offline'}</span></div>`).join('');
   let savedId = localStorage.getItem('vaiper_selected');
   if(savedId && !selectedUser){
