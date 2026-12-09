@@ -264,7 +264,7 @@ function showTab(t){
 }
 async function loadUsers(){
   try{
-    const res = await fetch('/api/users');
+    const res = await fetch('/api/my-chats/' +currentUser.id);
     allUsers = await res.json();
   }catch(e){}
   if(selectedUser){
