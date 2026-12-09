@@ -23,7 +23,7 @@ app.use('/uploads', express.static('uploads'));
 const server = http.createServer(app);
 const io = new Server(server);
 app.use(express.json());
-app.use(express.static(path.join(__dirname,'public')));
+app.use(express.static(path.join(__dirname)));
 
 const db = mysql.createPool({
   host: 'mysql-3376badd-vaiper.g.aivencloud.com',
