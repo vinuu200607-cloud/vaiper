@@ -2,8 +2,8 @@
 const webpush = require('web-push');
 webpush.setVapidDetails(
   'mailto:vinu@vaiper.com',
-  'YOUR_PUBLIC_VAPID_KEY',
-  'YOUR_PRIVATE_VAPID_KEY'
+  'BEMcDLrwniEg_hY0_xN1xs5iZzZmUMJ0_iZs2SiuYfWl7HeZ-lJPrGDqWDJhOJV8pZpAOmvVh1RnQ5h1Vqjf1tI',
+  '5xDs_hbRHe7A1ktk7QApzUCki9aqBnzGokoOsOAIIRc'
 );
 const express = require('express');
 const path = require('path');
