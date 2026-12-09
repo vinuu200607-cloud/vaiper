@@ -82,7 +82,6 @@ body {
   background:rgba(255,255,255,0.12) !important;
   color:white !important;
 }
-
 #msgText{
   color:white !important;
   background:transparent !important;
@@ -112,14 +111,13 @@ body {
   </div>
   <button onclick="document.getElementById('vaiperNotify').style.display='none'">Reply</button>
 </div>
-
 <div class="bg-bubbles"><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <div id="auth" class="auth-wrap">
   <div class="auth-card card-3d">
     <div class="logo-3d"><img src="logo10.png.jpeg" class="big-logo"></div>
     <h1>Vaiper</h1><p>✨ Real Chat • Any Device ✨</p>
     <input id="fullName" placeholder="Full Name - Ex: Vinu">
-    <input id="username" placeholder="Username - Ex: vinu_07" autocomplete="off" list="vaiperUsers">
+    <input id="username" placeholder="Username - Ex: vinu_07" autocomplete="off">
     <datalist id="vaiperUsers"></datalist>
     <div style="position:relative;width: 100%;">
     <input id="password" type="password" placeholder="Password">
@@ -148,7 +146,7 @@ body {
     </div>
   </div>
   <div style="padding: 14px 12px 14px 12px;position:relative;z-index: 2;">
-    <input id="searchUser" placeholder="🔍 Search..." oninput="loadUsers()" style="width:100%;padding:12px;border:none;border-radius:20px;background:rgba(255,255,255,0.12);color:#fff;font-size:15px;">
+    <input id="searchUser" placeholder="🔍 Search by ID... Ex: ragu_11" oninput="loadUsers()" style="width:100%;padding:12px;border:none;border-radius:20px;background:rgba(255,255,255,0.12);color:#fff;font-size:15px;">
   </div>
   <div id="tab-home" class="layout">
     <div class="sidebar card-3d-small">
@@ -289,7 +287,7 @@ if ('serviceWorker' in navigator && 'PushManager' in window) {
       if (!sub) {
         sub = await reg.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array("BEMcDLrwniEg_hY0_xN1xs5iZzZmUMJ0_iZs2SiuYfWl7HeZ-lJPrGDqWDJhOJV8pZpAOmvVh1RnQ5h1Vqjf1tI")
+          applicationServerKey: urlBase64ToUint8Array("YOUR_PUBLIC_VAPID_KEY")
         });
       }
       await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub.toJSON()) });
