@@ -23,13 +23,13 @@ app.use('/uploads', express.static('uploads'));
 const server = http.createServer(app);
 const io = new Server(server);
 app.use(express.json());
-app.use(express.static(path.join(__dirname)));
+app.use(express.static(path.join(__dirname,'public')));
 
 const db = mysql.createPool({
   host: 'mysql-3376badd-vaiper.g.aivencloud.com',
   port: 20428,
   user: 'avnadmin',
-  password: 'AVNS_A-J04U8pJ-7EQdNX4_V',
+  password: 'AVNS_4AE-oqpyrBC7nNcAbJv',
   database: 'defaultdb',
   ssl: { rejectUnauthorized: false },
   waitForConnections: true,
