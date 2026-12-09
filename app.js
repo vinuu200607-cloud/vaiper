@@ -60,10 +60,12 @@ subscribePush();
 const socket = io();
 let currentUser = JSON.parse(localStorage.getItem('vaiper_user')||'null');
 let allUsers = [];
-function fillVaiperUsers(){
+async function fillVaiperUsers(){
   let dl = document.getElementById('vaiperUsers');
   if(dl){
-    dl.innerHTML = allUsers.map(u => `<option value="${u.username}">`).join('');
+    const res = await fetch('/api/users');
+    const users = await res.json();
+    dl.innerHTML = users.map(u => `<option value="${u.username}">`).join('');
   }
 }
 let msgs = JSON.parse(localStorage.getItem('vaiper_msgs') || '[]');
