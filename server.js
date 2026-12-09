@@ -2,8 +2,8 @@
 const webpush = require('web-push');
 webpush.setVapidDetails(
   'mailto:vinu@vaiper.com',
-  'BEMcDLrwniEg_hY0_xN1xs5iZzZmUMJ0_iZs2SiuYfWl7HeZ-lJPrGDqWDJhOJV8pZpAOmvVh1RnQ5h1Vqjf1tI',
-  '5xDs_hbRHe7A1ktk7QApzUCki9aqBnzGokoOsOAIIRc' // <-- Nee Private Key Ikkada Pettali mawa! Yevvariki Ivvaku!
+  'YOUR_PUBLIC_VAPID_KEY',
+  'YOUR_PRIVATE_VAPID_KEY'
 );
 const express = require('express');
 const path = require('path');
@@ -26,10 +26,10 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname)));
 
 const db = mysql.createPool({
-  host: 'mysql-3376badd-vaiper.g.aivencloud.com',
+  host: 'YOUR_DB_HOST',
   port: 20428,
-  user: 'avnadmin',
-  password: 'AVNS_4AE-oqpyrBC7nNcAbJv',
+  user: 'YOUR_DB_USER',
+  password: 'YOUR_DB_PASSWORD',
   database: 'defaultdb',
   ssl: { rejectUnauthorized: false },
   waitForConnections: true,
@@ -37,7 +37,6 @@ const db = mysql.createPool({
   queueLimit: 0
 });
 
-// ===== FIXED: PUSH SETUP - PAINE PETTAM =====
 let subs = [];
 app.post('/api/subscribe', (req, res) => {
   let subData = req.body;
@@ -56,13 +55,11 @@ app.post('/api/subscribe', (req, res) => {
 
 function sendPushToAll(title, body) {
   console.log('Sending Push to', subs.length, 'users');
-  // FIXED: khaali subs ni filter chey + expired subs ni delete chey
   subs = subs.filter(s => s && s.endpoint);
   subs.forEach(s => {
     webpush.sendNotification(s, JSON.stringify({ title, body }))
     .catch(e => {
       console.log('Push failed:', e.message);
-      // Expired sub aithe list nunchi teesey
       if(e.statusCode === 410 || e.statusCode === 404){
         subs = subs.filter(x => x.endpoint !== s.endpoint);
       }
@@ -92,14 +89,21 @@ app.get('/api/users', async (req,res) => {
   const [rows] = await db.query('SELECT id,name,username FROM users');
   res.json(rows);
 });
+
+// ===== FIXED: my-chats - Username tho vethukuthundi - Signup ayithe empty vasthundi =====
 app.get('/api/my-chats/:userId', async (req,res) => {
-  const [rows] = await db.query(
-    `SELECT DISTINCT u.id, u.name, u.username FROM users u 
-     JOIN messages m ON (u.id = m.sender_id OR u.id = m.receiver_id)
-     WHERE (m.sender_id = ? OR m.receiver_id = ?) AND u.id != ?`,
-    [req.params.userId, req.params.userId, req.params.userId]
-  );
-  res.json(rows);
+  try{
+    const [uRows] = await db.query('SELECT username FROM users WHERE id=?', [req.params.userId]);
+    if(uRows.length===0) return res.json([]);
+    const me = uRows[0].username;
+    const [rows] = await db.query(
+      `SELECT DISTINCT u.id, u.name, u.username FROM users u 
+       JOIN messages m ON (u.username = m.sender OR u.username = m.receiver)
+       WHERE (m.sender = ? OR m.receiver = ?) AND u.username != ?`,
+      [me, me, me]
+    );
+    res.json(rows);
+  }catch(e){ res.json([]); }
 });
 app.get('/api/search-users', async (req,res) => {
   const q = '%' + (req.query.q || '') + '%';
@@ -223,6 +227,5 @@ app.post('/upload-pic', upload.single('photo'), async (req, res) => {
   res.json({ success: true, pic: picPath });
 });
 
-// ===== LISTEN - CHIVARLO PETTAM - FIXED =====
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log('Vaiper Running 💜 Port:'+PORT+' | MySQL Connected ✅'));
