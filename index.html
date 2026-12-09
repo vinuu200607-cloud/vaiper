@@ -287,7 +287,7 @@ if ('serviceWorker' in navigator && 'PushManager' in window) {
       if (!sub) {
         sub = await reg.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array("YOUR_PUBLIC_VAPID_KEY")
+          applicationServerKey: urlBase64ToUint8Array("BEMcDLrwniEg_hY0_xN1xs5iZzZmUMJ0_iZs2SiuYfWl7HeZ-lJPrGDqWDJhOJV8pZpAOmvVh1RnQ5h1Vqjf1tI")
         });
       }
       await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub.toJSON()) });
