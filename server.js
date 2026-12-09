@@ -89,7 +89,16 @@ app.post('/api/login', async (req, res) => {
 });
 
 app.get('/api/users', async (req,res) => {
-  const [rows] = await db.query('SELECT * FROM users');
+  const [rows] = await db.query('SELECT id,name,username FROM users');
+  res.json(rows);
+});
+app.get('/api/my-chats/:userId', async (req,res) => {
+  const [rows] = await db.query(
+    `SELECT DISTINCT u.id, u.name, u.username FROM users u 
+     JOIN messages m ON (u.id = m.sender_id OR u.id = m.receiver_id)
+     WHERE (m.sender_id = ? OR m.receiver_id = ?) AND u.id != ?`,
+    [req.params.userId, req.params.userId, req.params.userId]
+  );
   res.json(rows);
 });
 
