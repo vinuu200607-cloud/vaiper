@@ -420,6 +420,7 @@ function sendMsg(){
     socket.emit('send-message', {from: currentUser.id, fromName: currentUser.name, to: selectedUser.id, text: txt, reply_to: replyObj, time});
     let s = document.getElementById("seenText"); if (s) s.innerText = "Sent ✓";
   }
+}
   // REAL SEEN
 function sendSeenSignal() {
   if (typeof socket !== 'undefined' && socket && selectedUser && currentUser) {
