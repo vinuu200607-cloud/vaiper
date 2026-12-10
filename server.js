@@ -147,6 +147,14 @@ io.on('connection', (socket) => {
     const [rows] = await db.query('SELECT * FROM messages ORDER BY id ASC');
     socket.emit('old-messages', rows.map(m=>({id:m.id, from:m.sender, to:m.receiver, sender:m.sender, receiver:m.receiver, text:m.text, time:m.time, reply_to: parseReplyTo(m.reply_to) })));
   });
+    // REAL SEEN - Mark Seen
+  socket.on('markSeen', (data) => {
+    // data.to = Nuvvu, data.from = Avathala person
+    let target = Object.values(online).find(u => String(u.username) === String(data.to) || String(u.id) === String(data.to));
+    // Sender ki Seen cheppu - andariki pampisthunna simple ga
+    io.emit('seenUpdate', { from: data.from, to: data.to, time: new Date() });
+  });
+
 
   socket.on('send-message', async (data) => {
     const senderUser = online[socket.id];
