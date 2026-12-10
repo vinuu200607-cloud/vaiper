@@ -710,3 +710,30 @@ function sendTypingNotification(){
     new Notification("Viper", { body: "Vinu is typing... ✍️" });
   }
 }
+
+// app.js - Lo - Kindha - Paste Chey
+
+let seenTime = new Date();
+
+function getSeenText(seenTime) {
+  let now = new Date();
+  let diff = Math.floor((now - seenTime) / 1000);
+
+  if (diff < 60) {
+    return "Seen - Just Now";
+  } else if (diff < 3600) {
+    let mins = Math.floor(diff / 60);
+    return "Seen - " + mins + "m ago";
+  } else {
+    let hours = Math.floor(diff / 3600);
+    return "Seen - " + hours + "h ago";
+  }
+}
+
+// Prathi 10 Sec Ki - Update
+setInterval(function() {
+  let el = document.getElementById("seenText");
+  if (el) {
+    el.innerText = getSeenText(seenTime);
+  }
+}, 10000);
