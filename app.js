@@ -417,7 +417,21 @@ function sendMsg(){
     }, 1000);
   } else {
     socket.emit('send-message', {from: currentUser.id, fromName: currentUser.name, to: selectedUser.id, text: txt, reply_to: replyObj, time});
+    let s = document.getElementById("seenText"); if (s) s.innerText = "Sent ✓";
   }
+  // REAL SEEN
+function sendSeenSignal() {
+  if (typeof socket !== 'undefined' && socket && selectedUser && currentUser) {
+    socket.emit('markSeen', { from: currentUser.id, to: selectedUser.id });
+  }
+}
+if (typeof socket !== 'undefined' && socket) {
+  socket.on('seenUpdate', (data) => {
+    if (currentUser && String(data.to) === String(currentUser.id)) {
+      let el = document.getElementById("seenText");
+      if (el) el.innerText = "Seen - Just Now";
+    }
+  });
 }
 function showTyping(){ if(selectedUser) socket.emit('typing',{from:currentUser.id,name:currentUser.name}); }
 function toggleEmoji(){
