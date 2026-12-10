@@ -159,7 +159,8 @@ setInterval(() => {
   if (!selectedUser) return;
   if (!onlineUsersList.includes(selectedUser.username)) {
     document.getElementById('chatStatus').innerText = 'Offline ⚪ • Last seen ' + timeAgo(lastSeenMap[selectedUser.username]);
-  }
+  }else { document.getElementById('chatStatus').innerText = 'Online'; }
+    
 }, 10000);
 let lastAIBio='', lastAIStatus='';
 const EMOJIS=['😍','🔥','😂','💜','✨','🥰','😎','👋','❤️','😭','🤣','😘','😜','🤔','😇','😈','🙏','👑','🎉','🎂','🌹','💔','😴','🤯','🥳','👀','💪','🙌','😊','😢','😡','🤗','😋','🍕','🎮','🎵','⚽','🚀','💎','🌈','⭐','💯','👍','🙈','🐶','🐱'];
