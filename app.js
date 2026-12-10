@@ -309,6 +309,7 @@ function openChatUser(id){
   document.getElementById('chatStatus').innerText = onlineUsersList.includes(selectedUser.username) ? 'Online 💚 • Real Time' : 'Offline ⚪ • Last seen ' + timeAgo(lastSeenMap[selectedUser.username]);
   document.getElementById('followBtn').style.display='block';
   updateFollowUI(); loadMsgs();
+  sendSeenSignal();
   let dKey = String(currentUser.id) + '_' + String(selectedUser.id);
   let dSel = document.getElementById('disappearSelect');
   if(dSel) dSel.value = disappearSettings[dKey] || 0;
