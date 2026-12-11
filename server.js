@@ -8,8 +8,23 @@ const upload = multer({ storage }); app.use('/uploads', express.static('uploads'
 const server = http.createServer(app); const io = new Server(server, { maxHttpBufferSize: 1e8 });
 app.use(express.json({ limit: '50mb' })); app.use(express.urlencoded({ limit: '50mb', extended: true })); app.use(express.static(path.join(__dirname)));
 const db = mysql.createPool({ host: process.env.DB_HOST || 'mysql-3376badd-vaiper.g.aivencloud.com', port: process.env.DB_PORT || 20428, user: process.env.DB_USER || 'avnadmin', password: process.env.DB_PASS || 'AVNS_4AE-oqpyrBC7nNcAbJv', database: process.env.DB_NAME || 'defaultdb', ssl: { rejectUnauthorized: false }, waitForConnections: true, connectionLimit: 10, queueLimit: 0 });
-(async ()=>{ try{ await db.query(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS image LONGTEXT`); await db.query(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS voice LONGTEXT`); console.log('DB Ready ✅'); }catch(e){ console.log('Alter:', e.message); } })();
-let subs = [];
+// ✅ AUTO FIX
+async function ensureColumn(table, column, type){
+  try{
+    const [rows] = await db.query(`SHOW COLUMNS FROM ${table} LIKE ?`, [column]);
+    if(rows.length === 0){
+      await db.query(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+      console.log(`Column Added ✅ ${column}`);
+    }
+  }catch(e){ console.log('Column check:', e.message); }
+}
+
+(async ()=>{
+  await ensureColumn('messages', 'image', 'LONGTEXT');
+  await ensureColumn('messages', 'voice', 'LONGTEXT');
+  await ensureColumn('messages', 'reply_to', 'LONGTEXT');
+  console.log('DB Ready ✅');
+})();
 app.post('/api/subscribe', (req, res) => { let subData = req.body; if (req.body && req.body.sub) subData = req.body.sub; if(!subData || !subData.endpoint) return res.json({ok:false, msg:'endpoint ledu'}); const exists = subs.find(s => s.endpoint === subData.endpoint); if(!exists) subs.push(subData); res.json({ ok: true }); });
 function sendPushToAll(title, body) { subs = subs.filter(s => s && s.endpoint); subs.forEach(s => { webpush.sendNotification(s, JSON.stringify({ title, body })).catch(e => { if(e.statusCode === 410 || e.statusCode === 404) subs = subs.filter(x => x.endpoint !== s.endpoint); }); }); }
 app.post('/api/signup', async (req, res) => { const { name, username, password } = req.body; try{ const [rows] = await db.query('SELECT * FROM users WHERE username=?', [username]); if(rows.length>0) return res.json({ok:false, msg:'Username already undhi!'}); const id = Date.now(); await db.query('INSERT INTO users (id, name, username, password) VALUES (?,?,?,?)', [id, name, username, password]); res.json({ok:true, user:{id, name, username, password}}); }catch(e){ res.json({ok:false, msg: e.message}); } });
