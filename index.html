@@ -10,46 +10,19 @@
 <link rel="apple-touch-icon" href="/logo10.png.jpeg">
 <style>
  .topbar, .header, header {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  width: 100% !important;
-  z-index: 1000 !important;
-  height: 52px !important;
-  min-height: 52px !important;
-  margin: 0 !important;
-  padding: 0 12px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 12px !important;
-  background: linear-gradient(90deg, #8B5CF6, #EC4899) !important;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.2) !important;
-  overflow: hidden !important;
+  position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important;
+  width: 100% !important; z-index: 1000 !important; height: 52px !important; min-height: 52px !important;
+  margin: 0 !important; padding: 0 12px !important; display: flex !important; align-items: center !important;
+  justify-content: space-between !important; gap: 12px !important;
+  background: linear-gradient(90deg, #8B5CF6, #EC4899) !important; box-shadow: 0 2px 10px rgba(0,0,0,0.2) !important; overflow: hidden !important;
 }
 .topbar-left{ display:flex !important; align-items:center !important; gap:8px !important; flex-shrink:0 !important; }
 .topbar-right{ display:flex !important; align-items:center !important; gap:8px !important; margin-left:auto !important; flex-shrink:0 !important; }
 .hamburger{ display:none !important; }
-.topbar button {
-  transition: all 0.2s ease !important;
-  cursor: pointer !important;
-}
-.topbar button:hover {
-  background: rgb(85, 2, 78) !important;
-  color: #8B5CF6 !important;
-  transform: scale(1.08) !important;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.3) !important;
-}
-.topbar button:active {
-  transform: scale(0.92) !important;
-  background: #FFD700 !important;
-  color: black !important;
-}
-body {
-  margin: 0 !important;
-  padding-top: 52px !important;
-}
+.topbar button { transition: all 0.2s ease !important; cursor: pointer !important; }
+.topbar button:hover { background: rgb(85, 2, 78) !important; color: #8B5CF6 !important; transform: scale(1.08) !important; box-shadow: 0 3px 10px rgba(0,0,0,0.3) !important; }
+.topbar button:active { transform: scale(0.92) !important; background: #FFD700 !important; color: black !important; }
+body { margin: 0 !important; padding-top: 52px !important; }
 @media (max-width:900px){
   .topbar{ justify-content:flex-start !important; gap:10px !important; }
   .hamburger{ display:block !important; font-size:22px !important; padding:6px 11px !important; background:white !important; color:black !important; border:none !important; border-radius:10px !important; }
@@ -57,45 +30,18 @@ body {
   .topbar-right button:not(.logout-btn), .topbar-right #myName{ display:none !important; }
   .logout-btn{ margin-left:auto !important; }
 }
-.chatbox:fullscreen{
-  background:#1a0b2e !important;
-  width:100% !important;
-  height:100% !important;
-  display:flex !important;
-  flex-direction:column !important;
-}
-.chatbox:fullscreen #messages{
-  flex:1 !important;
-  overflow-y:auto !important;
-  background:transparent !important;
-}
-.chatbox:fullscreen #messages *{
-  color:white !important;
-}
-.chatbox:fullscreen .chat-head{
-  background:#1a0b2e !important;
-}
-.chatbox:fullscreen .chat-input{
-  background:#1a0b2e !important;
-}
-.chatbox:fullscreen .chat-input input{
-  background:rgba(255,255,255,0.12) !important;
-  color:white !important;
-}
-#msgText{
-  color:white !important;
-  background:transparent !important;
-  width:100% !important;
-  opacity:1 !important;
-}
-#msgText::placeholder{
-  color:#aaaaaa !important;
-  opacity:1 !important;
-}
-.chat-input{
-  background:#1a1a1a !important;
-  display:flex !important;
-}
+/* FIX: Layout - Free ga kakunda correct ga */
+#messages { display:flex !important; flex-direction:column !important; gap:6px !important; overflow-y:auto !important; }
+#messages > div { max-width:85% !important; word-break:break-word !important; }
+.chatbox:fullscreen{ background:#1a0b2e !important; width:100% !important; height:100% !important; display:flex !important; flex-direction:column !important; }
+.chatbox:fullscreen #messages{ flex:1 !important; overflow-y:auto !important; background:transparent !important; }
+.chatbox:fullscreen #messages *{ color:white !important; }
+.chatbox:fullscreen .chat-head{ background:#1a0b2e !important; }
+.chatbox:fullscreen .chat-input{ background:#1a0b2e !important; }
+.chatbox:fullscreen .chat-input input{ background:rgba(255,255,255,0.12) !important; color:white !important; }
+#msgText{ color:white !important; background:transparent !important; width:100% !important; opacity:1 !important; }
+#msgText::placeholder{ color:#aaaaaa !important; opacity:1 !important; }
+.chat-input{ background:#1a1a1a !important; display:flex !important; }
 </style>
 </head>
 <body>
@@ -197,15 +143,16 @@ body {
        </select>
        <button onclick="deleteMySentMsgs()" style="background:#ff3b30;color:white;border:none;padding:6px 10px;border-radius:10px;cursor:pointer;font-size:12px;">🗑️ Delete My Sent</button>
         <div id="messages" class="msgs"></div>
-        <p id="seenText" style="font-size:12px; text-align:right; color:#aaa; padding:2px 10px; margin:0;">Sent</p>
-        <div id="typingIndicator" style="color: #aaa;font-size: 13px;padding:4px 10px;">  </div>
+        <p style="font-size:12px; text-align:right; color:#aaa; padding:2px 10px; margin:0;">Sent</p>
+        <div id="typingIndicator" style="color: #aaa;font-size: 13px;padding:4px 10px;"></div>
         <div id="aiReplies" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"></div>
         <div class="emoji-picker" id="emojiPicker"></div>
         <div style="display:flex;gap:6px;margin:6px 0;flex-wrap:wrap">
           <button class="btn-ai-small" onclick="toggleEmoji()">😀 Emoji</button>
           <button class="btn-ai-small" onclick="aiReply()">🤖 Smart Reply</button>
           <button class="btn-ai-small" onclick="aiEmoji()">✨ AI Emoji</button>
-          <button class="btn-ai-small" onclick="sendVoice()">🎤 Voice</button>
+          <!-- FIX: Voice ki id pettam - app.js ki kavali -->
+          <button id="voiceBtn" class="btn-ai-small" onclick="sendVoice()">🎤 Voice</button>
           <button class="btn-ai-small" onclick="sendPhoto()">🖼️ Photo</button>
           <button class="btn-ai-small" onclick="sendCamera()">📷 Camera</button>
         </div>
@@ -251,16 +198,18 @@ body {
 <script src="app.js"></script>
 <div id="profilePopup" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:999;justify-content:center;align-items:center;">
   <div style="background:white;width:300px;border-radius:20px;padding:20px;text-align:center;">
-    <img id="popupPic" src="logo.png" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #a855f7;">
+    <img id="popupPic" src="logo10.png.jpeg" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #a855f7;">
     <h3 id="popupName" style="margin:10px 0 2px;color:black;">Name</h3>
     <p id="popupUsername" style="margin:0;color:#a855f7;font-weight:bold;">@username</p>
     <p id="popupBio" style="margin:10px 0;color:#555;font-size:14px;">Bio ikkada vastundi</p>
     <button onclick="document.getElementById('profilePopup').style.display='none'" style="background:#22c55e;color:white;border:none;padding:10px 25px;border-radius:10px;cursor:pointer;font-size:16px;">Close</button>
   </div>
 </div>
+<!-- FIX: Camera lo Front/Back button add chesam -->
 <div id="cameraBox" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:black;z-index:9999;text-align:center;">
   <video id="camVideo" autoplay playsinline style="width:100%;max-height:80vh;object-fit:cover;"></video><br>
   <button onclick="takePhoto()" style="background:#22c55e;color:white;border:none;padding:15px 30px;border-radius:15px;font-size:18px;margin-top:10px;">📸 Click Photo</button>
+  <button onclick="switchCamera()" style="background:#F59E0B;color:white;border:none;padding:15px 20px;border-radius:15px;font-size:18px;margin-top:10px;">🔄 Front / Back</button>
   <button onclick="closeCamera()" style="background:red;color:white;border:none;padding:15px 30px;border-radius:15px;font-size:18px;margin-top:10px;">❌ Close</button>
   <canvas id="camCanvas" style="display:none;"></canvas>
 </div>
@@ -319,21 +268,23 @@ function toggleMenu(){
     m.style.display='none'; bg.style.display='none';
   }
 }
+// FIX: app.js lo lekapoina functions - error rakunda ikkada pettam
+function aiBioProfile(){ if(typeof aiBio==='function') aiBio(); else alert('AI Bio - Profile lo Bio Input lo rayi mawa!'); }
+function openChat(chatUser){
+  if(typeof openChatUser==='function' && chatUser){
+    let id = typeof chatUser==='object' ? (chatUser.id||chatUser.username) : chatUser;
+    openChatUser(id);
+  }
+}
 </script>
 <script>
-setTimeout(()=>{
-  document.getElementById('splash').style.display='none';
-}, 2100);
+setTimeout(()=>{ document.getElementById('splash').style.display='none'; }, 2100);
 </script>
 <script>
 function openChatFull(){
   let box = document.getElementById('chatBox');
-  if(document.fullscreenElement){
-    document.exitFullscreen();
-  } else {
-    if(box.requestFullscreen) box.requestFullscreen();
-    else if(box.webkitRequestFullscreen) box.webkitRequestFullscreen();
-  }
+  if(document.fullscreenElement){ document.exitFullscreen(); }
+  else { if(box.requestFullscreen) box.requestFullscreen(); else if(box.webkitRequestFullscreen) box.webkitRequestFullscreen(); }
 }
 </script>
 </body>
