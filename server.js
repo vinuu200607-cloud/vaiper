@@ -99,7 +99,8 @@ if(receiverUser){
       }
      let fullMsg = {...data, sender: senderName, receiver: receiverName, from: senderName, to: receiverName, reply_to: replyToObj};
 // ✅ MUNDHU MSG PAMPU - TARUVATHA DB
-io.emit('receive-message', fullMsg);
+// ✅ Nee ke tirigi pampaku - vere vallaki matrame pampu!
+socket.broadcast.emit('receive-message', fullMsg);
 try{
   const [result] = await db.query('INSERT INTO messages (sender, receiver, text, time, reply_to, image, voice) VALUES (?,?,?,?,?,?,?)', [senderName, receiverName, data.text || '', data.time || Date.now(), replyToStr, data.image || null, data.voice || null]);
   fullMsg.id = result.insertId;
