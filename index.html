@@ -42,6 +42,95 @@ body { margin: 0 !important; padding-top: 52px !important; }
 #msgText{ color:white !important; background:transparent !important; width:100% !important; opacity:1 !important; }
 #msgText::placeholder{ color:#aaaaaa !important; opacity:1 !important; }
 .chat-input{ background:#1a1a1a !important; display:flex !important; }
+
+/* ✅ CLEAN CHAT BOX */
+.chat-box{
+  width:100% !important;
+  max-width:100% !important;
+  padding:10px !important;
+}
+.chat-header{
+  display:flex !important;
+  align-items:center !important;
+  gap:8px !important;
+  flex-wrap:nowrap !important;
+  padding:10px 12px !important;
+  overflow:hidden !important;
+}
+.chat-header h3{ font-size:16px !important; margin:0 !important; white-space:nowrap !important; }
+.chat-header small{ font-size:11px !important; }
+
+/* ✅ Extra buttons - Daachu - Clean ga */
+.chat-header button{ padding:6px 10px !important; font-size:12px !important; border-radius:20px !important; white-space:nowrap !important; }
+
+/* ✅ Disappear + Delete - Kindaki - Pampestham */
+.chat-tools{
+  display:flex !important;
+  gap:6px !important;
+  padding:6px 10px !important;
+}
+.chat-tools select, .chat-tools button{ font-size:11px !important; padding:5px 8px !important; }
+
+/* ✅ Message area - Peddaga */
+#messages, .messages{
+  min-height:350px !important;
+  padding:12px !important;
+}
+.msg{ max-width:75% !important; padding:9px 12px !important; font-size:14px !important; }
+
+
+/* ✅ MOBILE CLEAN FIX */
+@media (max-width: 768px){
+  body{ overflow-x:hidden !important; }
+
+  /* Sidebar + Chat - Full width */
+  .container, .main, .app{
+    flex-direction:column !important;
+    width:100% !important;
+  }
+  .sidebar{
+    width:100% !important;
+    max-height:38vh !important;
+    overflow-y:auto !important;
+  }
+  .chat-box{
+    width:100% !important;
+    padding:8px !important;
+  }
+
+  /* ✅ Header - Clean - 2 Lines lo */
+  .chat-header{
+    flex-wrap:wrap !important;
+    padding:8px !important;
+    gap:6px !important;
+  }
+  .chat-header h3{ font-size:15px !important; }
+  .chat-header button{
+    font-size:11px !important;
+    padding:5px 8px !important;
+  }
+
+  /* ✅ Follow / Select / Emoji - Okka line lo - Scroll avvali */
+  .chat-tools, .chat-actions{
+    display:flex !important;
+    overflow-x:auto !important;
+    white-space:nowrap !important;
+    gap:6px !important;
+    padding:6px 0 !important;
+    scrollbar-width:none !important;
+  }
+  .chat-tools::-webkit-scrollbar{ display:none !important; }
+
+  /* ✅ Message - Peddaga - Clear ga */
+  .msg{ max-width:85% !important; font-size:14px !important; }
+  #msgInput, .msg-input input{
+    font-size:15px !important;
+    padding:10px !important;
+  }
+  #messages{ min-height:55vh !important; }
+}
+
+ 
 </style>
 </head>
 <body>
