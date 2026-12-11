@@ -59,14 +59,23 @@ let onlineUsersList=[]; let lastSeenMap = {};
 function timeAgo(t){ if(!t) return 'recently'; let s=Math.floor((Date.now()-Number(t))/1000); if(s<60) return 'just now'; if(s<3600) return Math.floor(s/60)+' min ago'; if(s<86400) return Math.floor(s/3600)+' hr ago'; return Math.floor(s/86400)+' days ago'; }
 socket.on('all-last-seen', (d) => { lastSeenMap = d; });
 socket.on('user-last-seen', (d) => { lastSeenMap[d.username] = d.lastSeen; });
-setInterval(() => { if (!selectedUser) return; if (!onlineUsersList.includes(selectedUser.username)) { document.getElementById('chatStatus').innerText = 'Offline ⚪ • Last seen ' + timeAgo(lastSeenMap[selectedUser.username]); }else { document.getElementById('chatStatus').innerText = 'Online'; } }, 10000);
+setInterval(() => {
+  if (!selectedUser) return;
+  if (!onlineUsersList.includes(selectedUser.username)) {
+    document.getElementById('chatStatus').innerText = '@' + selectedUser.username + ' • Offline ⚪';
+    var ls = document.getElementById('chatLastSeen');
+    if(ls) ls.innerText = 'Last seen ' + timeAgo(lastSeenMap[selectedUser.username]);
+  } else {
+    document.getElementById('chatStatus').innerText = '@' + selectedUser.username + ' • Online 💚';
+    var ls2 = document.getElementById('chatLastSeen');
+    if(ls2) ls2.innerText = 'Last seen just now';
+  }
+}, 10000);
 let lastAIBio='', lastAIStatus='';
 const EMOJIS=['😍','🔥','😂','💜','✨','🥰','😎','👋','❤️','😭','🤣','😘','😜','🤔','😇','😈','🙏','👑','🎉','🎂','🌹','💔','😴','🤯','🥳','👀','💪','🙌','😊','😢','😡','🤗','😋','🍕','🎮','🎵','⚽','🚀','💎','🌈','⭐','💯','👍','🙈','🐶','🐱'];
 function saveFollows(){ localStorage.setItem('vaiper_follows',JSON.stringify(follows)); }
 socket.on('online-users', (list) => { onlineUsersList.forEach(u => { if(!list.map(x=>x.username||x).includes(u)) lastSeenMap[u] = Date.now(); }); onlineUsersList = list.map(u => u.username || u); document.getElementById('onlineCount').innerText = list.length; if(currentUser) loadUsers(); fillVaiperUsers(); });
 socket.on('old-messages', (old) => { if(!Array.isArray(old)) return; old.forEach(o=>{ let nm = normalizeMsg(o); let exists = msgs.some(m => String(m.time)===String(nm.time) && String(m.text||'')===String(nm.text||'') && String(m.from||'')===String(nm.from||'')); if(!exists) msgs.push(nm); }); saveMsgs(); if(selectedUser) loadMsgs(); });
-
-// ===== ✅ NIJAM SEEN - FIXED =====
 let lastSeenStatus = "Sent ✓";
 function updateSeenUI(text){ lastSeenStatus = text; let el = document.getElementById("seenText"); if(el) el.innerText = text; }
 function onMyMsgSent(){ updateSeenUI("Sent ✓"); }
@@ -89,7 +98,6 @@ function sendSeenSignal(){
   });
   if(hasIncoming){ socket.emit('markSeen', { from: currentUser.id, to: selectedUser.id, time: Date.now() }); }
 }
-
 socket.on('receive-message', (data) => {
   let nm = normalizeMsg(data);
   let sender = allUsers.find(u => String(u.username)===String(nm.from) || String(u.id)===String(nm.from));
@@ -103,7 +111,6 @@ socket.on('receive-message', (data) => {
     let otherList=[String(selectedUser.id), String(selectedUser.username||''), String(selectedUser.name||'')];
     if((meList.includes(f) && otherList.includes(t)) || (meList.includes(t) && otherList.includes(f))) loadMsgs();
   } else if(isAIChat) loadMsgs();
-  // ✅ NIJAM SEEN - Nuvvu ee chat lo unte matrame Seen pampu
   let isMyChat = selectedUser && (String(selectedUser.id) === String(nm.from) || String(selectedUser.username) === String(nm.from));
   if(isMyChat){ setTimeout(()=>{ sendSeenSignal(); }, 800); }
 });
@@ -116,49 +123,21 @@ function logout(){localStorage.removeItem('vaiper_user');localStorage.removeItem
 function showApp(){ document.getElementById('auth').style.display='none'; document.getElementById('main').style.display='block'; document.getElementById('myName').innerText=currentUser.name; document.getElementById('profName').innerText=currentUser.name+' @'+currentUser.username; document.getElementById('profBio').innerText=currentUser.bio; socket.emit('user-login', currentUser); loadUsers(); loadPosts(); loadProfile(); }
 function showTab(t){ ['home','ai','profile'].forEach(x=>{document.getElementById('tab-'+x).style.display=(x===t?'block':'none');}); if(t==='profile') loadProfile(); if(t==='home') loadPosts(); }
 async function loadUsers(){
-  try{
-    const res = await fetch('/api/my-chats/' + currentUser.id);
-    allUsers = await res.json();
-  }catch(e){}
-
+  try{ const res = await fetch('/api/my-chats/' + currentUser.id); allUsers = await res.json(); }catch(e){}
   const q = (document.getElementById('searchUser')?.value || '').toLowerCase().trim();
-
-  // ✅ CASE 1 - Search cheyakapothe - Chat chesina vallu MATRAMAE
   let list = [];
-  if(!q){
-    list = allUsers.filter(u => String(u.id) !== String(currentUser.id) && String(u.username) !== String(currentUser.username));
-  }
-  // ✅ CASE 2 - Search chesthe - Andharilo vethuku - Kotha vallu kuda vastharu
+  if(!q){ list = allUsers.filter(u => String(u.id) !== String(currentUser.id) && String(u.username) !== String(currentUser.username)); }
   else {
-    try{
-      const sr = await fetch('/api/users');
-      const su = await sr.json();
-      searchCache = su;
-      list = su.filter(u => {
-        if(String(u.id) === String(currentUser.id) || String(u.username) === String(currentUser.username)) return false;
-        return (u.name || '').toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q);
-      });
-    }catch(e){}
+    try{ const sr = await fetch('/api/users'); const su = await sr.json(); searchCache = su; list = su.filter(u => { if(String(u.id) === String(currentUser.id) || String(u.username) === String(currentUser.username)) return false; return (u.name || '').toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q); }); }catch(e){}
   }
-
   if(list.length === 0){
-    if(!q){
-      document.getElementById('userList').innerHTML = '<p style="text-align:center;color:#aaa;padding:15px;">Chat chesina vallu evaru leru!<br>Paina Search lo friend name type chey! 🔍</p>';
-    } else {
-      document.getElementById('userList').innerHTML = '<p style="text-align:center;color:#aaa;padding:15px;">Evaru dorakaledu!</p>';
-    }
+    if(!q){ document.getElementById('userList').innerHTML = '<p style="text-align:center;color:#aaa;padding:15px;">Chat chesina vallu evaru leru!<br>Paina Search lo friend name type chey! 🔍</p>'; } else { document.getElementById('userList').innerHTML = '<p style="text-align:center;color:#aaa;padding:15px;">Evaru dorakaledu!</p>'; }
   } else {
     document.getElementById('userList').innerHTML = list.map(u => `<div onclick="openChatUser('${u.id}')" style="padding:14px;cursor:pointer;border-bottom:1px solid #eee;display:flex;align-items:center;gap:10px"><div style="width:40px;height:40px;border-radius:50%;background:#a855f7;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;overflow:hidden;flex-shrink:0">${(u.profilePic||u.profile_pic||u.avatar)?`<img src="${u.profilePic||u.profile_pic||u.avatar}" style="width:100%;height:100%;object-fit:cover">`:u.name[0].toUpperCase()}</div><div style="flex:1"><b>${u.name}</b><br><small>@${u.username}</small></div><span style="color:${onlineUsersList.includes(u.username)?'#22c55e':'#999'}">${onlineUsersList.includes(u.username)?'• Online':'• Offline'}</span></div>`).join('');
   }
-
   let savedId = localStorage.getItem('vaiper_selected');
-  if(savedId && !selectedUser){
-    let u = allUsers.find(x => String(x.id) === String(savedId) || String(x.username) === String(savedId));
-    if(u) openChatUser(u.id);
-  }
+  if(savedId && !selectedUser){ let u = allUsers.find(x => String(x.id) === String(savedId) || String(x.username) === String(savedId)); if(u) openChatUser(u.id); }
 }
-
-// ✅ Search type chesthe matrame loadUsers piluvu
 document.getElementById('searchUser')?.addEventListener('input', ()=>{ loadUsers(); });
 function openChatUser(id){
   isAIChat=false; selectedUser=allUsers.find(u=>String(u.id)===String(id) || String(u.username)===String(id)) || searchCache.find(u=>String(u.id)===String(id) || String(u.username)===String(id));
@@ -167,16 +146,18 @@ function openChatUser(id){
   localStorage.setItem('vaiper_selected', String(selectedUser.id));
   isFollowing=follows.some(f=>String(f.from)===String(currentUser.id) && String(f.to)===String(id));
   document.getElementById('chatEmpty').style.display='none'; document.getElementById('chatActive').style.display='block';
-  document.getElementById('chatName').innerText=selectedUser.name+' @'+selectedUser.username;
+  // ✅ FIXED - Name / Username / Last Seen - Veru Veru
+  document.getElementById('chatName').innerText = selectedUser.name;
+  document.getElementById('chatStatus').innerText = '@' + selectedUser.username + ' • ' + (onlineUsersList.includes(selectedUser.username) ? 'Online 💚' : 'Offline ⚪');
+  var lsEl = document.getElementById('chatLastSeen');
+  if(lsEl) lsEl.innerText = 'Last seen ' + timeAgo(lastSeenMap[selectedUser.username]);
   document.getElementById('chatAvatar').src = selectedUser.profile_pic || 'logo10.png.jpeg';
-  document.getElementById('chatStatus').innerText = onlineUsersList.includes(selectedUser.username) ? 'Online 💚 • Real Time' : 'Offline ⚪ • Last seen ' + timeAgo(lastSeenMap[selectedUser.username]);
   document.getElementById('followBtn').style.display='block'; updateFollowUI(); loadMsgs();
-  // ✅ Chat open chesinappudu - kanipisthunna msgs ki matrame Seen
   updateSeenUI("Sent ✓"); setTimeout(()=>{ sendSeenSignal(); }, 800);
   let dKey = String(currentUser.id) + '_' + String(selectedUser.id); let dSel = document.getElementById('disappearSelect'); if(dSel) dSel.value = disappearSettings[dKey] || 0;
   document.getElementById('chatAvatar').onclick = function(){ document.getElementById('profilePopup').style.display='flex'; document.getElementById('popupPic').src = selectedUser.profile_pic || document.getElementById('chatAvatar').src || 'logo10.png.jpeg'; document.getElementById('popupName').innerText = selectedUser.name; document.getElementById('popupUsername').innerText = '@' + selectedUser.username; document.getElementById('popupBio').innerText = selectedUser.about || selectedUser.bio || 'No bio'; };
 }
-function openAIChat(){ isAIChat=true; selectedUser={id:0,name:'Vaiper AI',username:'vaiper_ai'}; localStorage.setItem('vaiper_selected', '0'); document.getElementById('chatEmpty').style.display='none'; document.getElementById('chatActive').style.display='block'; document.getElementById('chatName').innerText='Vaiper AI 🤖 @vaiper_ai'; document.getElementById('chatStatus').innerText='AI Online 🤖 • Always Replies!'; document.getElementById('followBtn').style.display='none'; showTab('home'); loadMsgs(); }
+function openAIChat(){ isAIChat=true; selectedUser={id:0,name:'Vaiper AI',username:'vaiper_ai'}; localStorage.setItem('vaiper_selected', '0'); document.getElementById('chatEmpty').style.display='none'; document.getElementById('chatActive').style.display='block'; document.getElementById('chatName').innerText='Vaiper AI 🤖'; document.getElementById('chatStatus').innerText='@vaiper_ai • Online 🤖'; var lsA = document.getElementById('chatLastSeen'); if(lsA) lsA.innerText='Always Replies!'; document.getElementById('followBtn').style.display='none'; showTab('home'); loadMsgs(); }
 function updateFollowUI(){ document.getElementById('followBtn').innerText=isFollowing?'Following ✅':'Follow'; }
 function toggleFollow(){ if(!selectedUser) return alert('Mundhu person ni select chey!'); if(isFollowing){ follows=follows.filter(f=>!(String(f.from)===String(currentUser.id)&&String(f.to)===String(selectedUser.id))); isFollowing=false; } else{ follows.push({from:currentUser.id,to:selectedUser.id}); isFollowing=true; alert(selectedUser.name+' ni Follow chesav! 💜'); } saveFollows(); updateFollowUI(); loadProfile(); }
 function loadMsgs(){
@@ -274,7 +255,6 @@ function doDeleteForEveryone(){ msgs = msgs.filter(m => String(m.time) != String
 function showVaiperNotify(name, msg, pic){ let time = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); document.getElementById('vaiperName').innerText = "VAIPER • " + name; document.getElementById('vaiperMsg').innerText = msg + " • " + time; document.getElementById('vaiperPic').src = pic || 'logo10.png.jpeg'; let box = document.getElementById('vaiperNotify'); box.style.display = "flex"; updateBadge(1); setTimeout(()=>{ box.style.display="none"; }, 4000); }
 function updateBadge(count){ if('setAppBadge' in navigator){ if(count > 0) navigator.setAppBadge(count); else navigator.clearAppBadge(); } }
 let vanishOn = false; function toggleVanish(){ vanishOn = !vanishOn; document.getElementById('vanishDiv').style.display = vanishOn ? 'block' : 'none'; alert(vanishOn ? '🫥 Vanish Mode ON!' : 'Vanish Mode OFF'); }
-// ===== REAL CALLS =====
 let peerConn = null; let localCallStream = null; let isVideoCall = false;
 async function startVoiceCall(){ await startRealCall(false); }
 async function startVideoCall(){ await startRealCall(true); }
@@ -291,5 +271,3 @@ socket.on('ice-candidate', async (data) => { if(peerConn && data.candidate) { tr
 socket.on('call-ended', () => { endCall(); });
 let typingNotified = false; let msgInput = document.getElementById("msgText"); if(msgInput){ msgInput.addEventListener("input", function(){ if(!typingNotified){ typingNotified = true; showTyping(); setTimeout(function(){ typingNotified = false; }, 5000); } }); }
 function openChat(chatUser){ if(typeof openChatUser==='function' && chatUser){ let id = typeof chatUser==='object' ? (chatUser.id||chatUser.username) : chatUser; openChatUser(id); } }
-
-
