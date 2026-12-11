@@ -183,7 +183,66 @@ button[onclick*="deleteMySent"]{
   #messages{ min-height:55vh !important; }
   .msg{ max-width:85% !important; font-size:14px !important; }
 }
- 
+
+
+ function cleanChatHeader(){
+  var h = document.getElementById('chatHeader');
+  if(!h) return;
+  h.style.display = 'flex';
+  h.style.flexDirection = 'column';
+  h.style.gap = '8px';
+  h.style.padding = '12px';
+  h.style.background = 'rgba(255,255,255,0.08)';
+  h.style.borderRadius = '16px';
+
+  var av = document.getElementById('chatAvatar');
+  if(av){
+    av.style.width = '46px';
+    av.style.height = '46px';
+    av.style.borderRadius = '50%';
+    av.style.flexShrink = '0';
+  }
+
+  var nm = document.getElementById('chatName');
+  if(nm){
+    nm.style.fontSize = '17px';
+    nm.style.fontWeight = '700';
+    nm.style.color = '#fff';
+    nm.style.display = 'block';
+  }
+
+  var st = document.getElementById('chatStatus');
+  if(st){
+    st.style.fontSize = '12px';
+    st.style.color = '#aaa';
+    st.style.display = 'block';
+  }
+
+  var stats = document.getElementById('chatStats');
+  if(stats){
+    stats.style.display = 'block';
+    stats.style.fontSize = '11px';
+    stats.style.color = '#888';
+  }
+
+  var vb = document.getElementById('vanishBar');
+  if(vb){
+    vb.style.display = 'none';
+  }
+
+  var btns = h.querySelectorAll('button');
+  for(var i=0; i<btns.length; i++){
+    var b = btns[i];
+    b.style.display = 'flex';
+    b.style.padding = '7px 12px';
+    b.style.borderRadius = '20px';
+    b.style.fontSize = '13px';
+    b.style.alignItems = 'center';
+    b.style.gap = '5px';
+    b.style.flexShrink = '0';
+  }
+}
+setInterval(cleanChatHeader, 1000);
  
 </style>
 </head>
