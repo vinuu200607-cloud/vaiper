@@ -30,220 +30,43 @@ body { margin: 0 !important; padding-top: 52px !important; }
   .topbar-right button:not(.logout-btn), .topbar-right #myName{ display:none !important; }
   .logout-btn{ margin-left:auto !important; }
 }
-/* FIX: Layout - Free ga kakunda correct ga */
 #messages { display:flex !important; flex-direction:column !important; gap:6px !important; overflow-y:auto !important; }
 #messages > div { max-width:85% !important; word-break:break-word !important; }
 .chatbox:fullscreen{ background:#1a0b2e !important; width:100% !important; height:100% !important; display:flex !important; flex-direction:column !important; }
 .chatbox:fullscreen #messages{ flex:1 !important; overflow-y:auto !important; background:transparent !important; }
 .chatbox:fullscreen #messages *{ color:white !important; }
 .chatbox:fullscreen .chat-head{ background:#1a0b2e !important; }
-.chatbox:fullscreen .chat-input{ background:#1a0b2e !important; }
+.chatbox:fullscreen .chat-input{ background:#1a1a1a !important; }
 .chatbox:fullscreen .chat-input input{ background:rgba(255,255,255,0.12) !important; color:white !important; }
 #msgText{ color:white !important; background:transparent !important; width:100% !important; opacity:1 !important; }
 #msgText::placeholder{ color:#aaaaaa !important; opacity:1 !important; }
 .chat-input{ background:#1a1a1a !important; display:flex !important; }
-
-/* ✅ CLEAN CHAT BOX */
-.chat-box{
-  width:100% !important;
-  max-width:100% !important;
-  padding:10px !important;
-}
-.chat-header{
-  display:flex !important;
-  align-items:center !important;
-  gap:8px !important;
-  flex-wrap:nowrap !important;
-  padding:10px 12px !important;
-  overflow:hidden !important;
-}
-.chat-header h3{ font-size:16px !important; margin:0 !important; white-space:nowrap !important; }
-.chat-header small{ font-size:11px !important; }
-
-/* ✅ Extra buttons - Daachu - Clean ga */
-.chat-header button{ padding:6px 10px !important; font-size:12px !important; border-radius:20px !important; white-space:nowrap !important; }
-
-/* ✅ Disappear + Delete - Kindaki - Pampestham */
-.chat-tools{
-  display:flex !important;
-  gap:6px !important;
-  padding:6px 10px !important;
-}
+.chat-box{ width:100% !important; max-width:100% !important; padding:10px !important; }
+.chat-tools{ display:flex !important; gap:6px !important; padding:6px 10px !important; }
 .chat-tools select, .chat-tools button{ font-size:11px !important; padding:5px 8px !important; }
-
-/* ✅ Message area - Peddaga */
-#messages, .messages{
-  min-height:350px !important;
-  padding:12px !important;
-}
+#messages, .messages{ min-height:350px !important; padding:12px !important; }
 .msg{ max-width:75% !important; padding:9px 12px !important; font-size:14px !important; }
-
-
-/* ✅ MOBILE CLEAN FIX */
 @media (max-width: 768px){
   body{ overflow-x:hidden !important; }
-
-  /* Sidebar + Chat - Full width */
-  .container, .main, .app{
-    flex-direction:column !important;
-    width:100% !important;
-  }
-  .sidebar{
-    width:100% !important;
-    max-height:38vh !important;
-    overflow-y:auto !important;
-  }
-  .chat-box{
-    width:100% !important;
-    padding:8px !important;
-  }
-
-  /* ✅ Header - Clean - 2 Lines lo */
-  .chat-header{
-    flex-wrap:wrap !important;
-    padding:8px !important;
-    gap:6px !important;
-  }
-  .chat-header h3{ font-size:15px !important; }
-  .chat-header button{
-    font-size:11px !important;
-    padding:5px 8px !important;
-  }
-
-  /* ✅ Follow / Select / Emoji - Okka line lo - Scroll avvali */
-  .chat-tools, .chat-actions{
-    display:flex !important;
-    overflow-x:auto !important;
-    white-space:nowrap !important;
-    gap:6px !important;
-    padding:6px 0 !important;
-    scrollbar-width:none !important;
-  }
-  .chat-tools::-webkit-scrollbar{ display:none !important; }
-
-  /* ✅ Message - Peddaga - Clear ga */
+  .container, .main, .app{ flex-direction:column !important; width:100% !important; }
+  .sidebar{ width:100% !important; max-height:38vh !important; overflow-y:auto !important; }
+  .chat-box{ width:100% !important; padding:8px !important; }
   .msg{ max-width:85% !important; font-size:14px !important; }
-  #msgInput, .msg-input input{
-    font-size:15px !important;
-    padding:10px !important;
-  }
+  #msgInput, .msg-input input{ font-size:15px !important; padding:10px !important; }
   #messages{ min-height:55vh !important; }
 }
-
-
-/* ✅ HTML MUKKAKUNDA - CSS MATRAMAE - CLEAN FIX */
-
-/* Header - Neat - 1 Line */
-.chat-header, [id*="chatHeader"], .chat-top{
+/* ✅ FINAL HEADER - Nee Pattern */
+#chatHeader{
   display:flex !important;
-  align-items:center !important;
-  flex-wrap:wrap !important;
-  gap:6px !important;
-  padding:10px !important;
-  overflow:hidden !important;
-}
-
-/* ✅ Extra buttons - Anni - Daachu */
-.chat-header button:nth-child(n+4),
-.chat-header select{
-  display:none !important;
-}
-
-/* ✅ Follow / Select / Disappear / Delete - Daachu - Mobile lo kuda */
-button[onclick*="follow"],
-button[onclick*="Select"],
-button[onclick*="Disappear"],
-button[onclick*="deleteMySent"]{
-  display:none !important;
-}
-
-/* ✅ Last seen / Sent - Irukku - Poku - Kindha line lo */
-.chat-header small, .chat-header span{
-  font-size:11px !important;
-  white-space:nowrap !important;
-}
-
-/* ✅ Name - Peddaga - Clear ga */
-.chat-header h3, .chat-header b{
-  font-size:16px !important;
-  margin:0 !important;
-}
-
-/* ✅ Chat Box - Peddaga */
-#messages, .messages{
-  min-height:60vh !important;
+  flex-direction:column !important;
+  gap:10px !important;
   padding:12px !important;
+  align-items:stretch !important;
 }
-.msg{ max-width:80% !important; }
-
-/* ✅ MOBILE - Inka Neat */
-@media(max-width:768px){
-  .chat-header{ padding:8px !important; gap:4px !important; }
-  .chat-header button{ padding:5px 8px !important; font-size:11px !important; }
-  #messages{ min-height:55vh !important; }
-  .msg{ max-width:85% !important; font-size:14px !important; }
-}
-
-
- function cleanChatHeader(){
-  var h = document.getElementById('chatHeader');
-  if(!h) return;
-  h.style.display = 'flex';
-  h.style.flexDirection = 'column';
-  h.style.gap = '8px';
-  h.style.padding = '12px';
-  h.style.background = 'rgba(255,255,255,0.08)';
-  h.style.borderRadius = '16px';
-
-  var av = document.getElementById('chatAvatar');
-  if(av){
-    av.style.width = '46px';
-    av.style.height = '46px';
-    av.style.borderRadius = '50%';
-    av.style.flexShrink = '0';
-  }
-
-  var nm = document.getElementById('chatName');
-  if(nm){
-    nm.style.fontSize = '17px';
-    nm.style.fontWeight = '700';
-    nm.style.color = '#fff';
-    nm.style.display = 'block';
-  }
-
-  var st = document.getElementById('chatStatus');
-  if(st){
-    st.style.fontSize = '12px';
-    st.style.color = '#aaa';
-    st.style.display = 'block';
-  }
-
-  var stats = document.getElementById('chatStats');
-  if(stats){
-    stats.style.display = 'block';
-    stats.style.fontSize = '11px';
-    stats.style.color = '#888';
-  }
-
-  var vb = document.getElementById('vanishBar');
-  if(vb){
-    vb.style.display = 'none';
-  }
-
-  var btns = h.querySelectorAll('button');
-  for(var i=0; i<btns.length; i++){
-    var b = btns[i];
-    b.style.display = 'flex';
-    b.style.padding = '7px 12px';
-    b.style.borderRadius = '20px';
-    b.style.fontSize = '13px';
-    b.style.alignItems = 'center';
-    b.style.gap = '5px';
-    b.style.flexShrink = '0';
-  }
-}
-setInterval(cleanChatHeader, 1000);
- 
+#chatAvatar{ width:46px !important; height:46px !important; border-radius:50% !important; object-fit:cover !important; flex-shrink:0 !important; }
+#chatName{ font-size:17px !important; font-weight:700 !important; color:#fff !important; display:block !important; }
+#chatStatus{ font-size:12px !important; color:#aaa !important; display:block !important; }
+#chatLastSeen{ font-size:11px !important; color:#888 !important; }
 </style>
 </head>
 <body>
@@ -317,15 +140,28 @@ setInterval(cleanChatHeader, 1000);
         <button class="btn-ai" onclick="openAIChat()">🤖 AI tho Matladu</button>
       </div>
       <div id="chatActive" style="display:none">
-        <div class="chat-head">
-          <img id="chatAvatar" class="ava-img" src="logo10.png.jpeg">
-          <div><b id="chatName"></b><br><small id="chatStatus">Online 💚</small><br><small id="typingText"></small> <small id="seenText" style="color:#a855f7;font-weight:bold;margin-left:6px"></small></div>
-          <button id="followBtn" onclick="toggleFollow()">Follow</button>
-           <button id="selectBtn" onclick="toggleSelectMode()" style="padding:8px 14px;border-radius:20px;background:white;border:none;cursor:pointer;font-weight:bold">Select ✅</button>
-           <button class="icon-btn" onclick="toggleVanish()">🫥</button>
-           <button onclick="startVoiceCall()" style="background:#22c55e;border:none;border-radius:50%;width:32px;height:32px;font-size:16px;">📞</button>
-           <button onclick="startVideoCall()" style="background:#a855f7;border:none;border-radius:50%;width:32px;height:32px;font-size:16px;">📹</button>
-           <button onclick="openChatFull()" style="background:#a855f7;color:white;border:none;padding:8px 10px;border-radius:20px;cursor:pointer;">⛶ Full</button>
+        <!-- ✅ FIXED HEADER - Nee Pattern -->
+        <div class="chat-head" id="chatHeader">
+          <div style="display:flex;align-items:center;gap:10px;width:100%;">
+            <img id="chatAvatar" class="ava-img" src="logo10.png.jpeg">
+            <div style="display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;">
+              <b id="chatName"></b>
+              <small id="chatStatus">Online 💚</small>
+              <small><span id="typingText"></span> <span id="seenText" style="color:#a855f7;font-weight:bold;"></span> <span id="chatLastSeen">Last seen recently</span></small>
+            </div>
+          </div>
+          <div id="chatMenu" style="display:none;flex-direction:column;gap:6px;background:#2a2a2a;padding:10px;border-radius:12px;width:100%;box-sizing:border-box;">
+            <button id="followBtn" onclick="toggleFollow()" style="padding:8px;border-radius:10px;border:none;cursor:pointer;">Follow</button>
+            <button id="selectBtn" onclick="toggleSelectMode()" style="padding:8px;border-radius:10px;border:none;cursor:pointer;">Select ✅</button>
+            <button class="icon-btn" onclick="toggleVanish()" style="padding:8px;border-radius:10px;border:none;cursor:pointer;">🫥 Vanish</button>
+            <button onclick="startVideoCall()" style="padding:8px;border-radius:10px;border:none;cursor:pointer;">📹 Video Call</button>
+            <button onclick="openChatFull()" style="padding:8px;border-radius:10px;border:none;cursor:pointer;">⛶ Full</button>
+            <button onclick="deleteMySentMsgs()" style="padding:8px;border-radius:10px;border:none;background:#ff3b30;color:#fff;cursor:pointer;">🗑️ Delete My Sent</button>
+          </div>
+          <div style="display:flex;gap:8px;width:100%;">
+            <button onclick="startVoiceCall()" style="background:#22c55e;color:#fff;border:none;padding:8px 16px;border-radius:20px;cursor:pointer;font-size:13px;">📞 Call</button>
+            <button onclick="toggleChatMenu()" style="background:#333;color:#fff;border:none;padding:8px 14px;border-radius:20px;cursor:pointer;font-size:13px;">⋮ Menu</button>
+          </div>
         </div>
         <div id="vanishDiv" style="display:none;background:#111;color:#a855f7;text-align:center;padding:6px;font-size:12px;width:100%;">👻 Vanish Mode ON - Messages will disappear after seen!</div>
         <div id="selectBar" style="display:none;gap:6px;align-items:center;background:#7C3AED;padding:8px;border-radius:12px;margin:5px;flex-wrap:wrap;width:100%;box-sizing:border-box">
@@ -343,7 +179,6 @@ setInterval(cleanChatHeader, 1000);
           <option value="6">6 Days</option>
           <option value="7">7 Days</option>
        </select>
-       <button onclick="deleteMySentMsgs()" style="background:#ff3b30;color:white;border:none;padding:6px 10px;border-radius:10px;cursor:pointer;font-size:12px;">🗑️ Delete My Sent</button>
         <div id="messages" class="msgs"></div>
         <p style="font-size:12px; text-align:right; color:#aaa; padding:2px 10px; margin:0;">Sent</p>
         <div id="typingIndicator" style="color: #aaa;font-size: 13px;padding:4px 10px;"></div>
@@ -353,7 +188,6 @@ setInterval(cleanChatHeader, 1000);
           <button class="btn-ai-small" onclick="toggleEmoji()">😀 Emoji</button>
           <button class="btn-ai-small" onclick="aiReply()">🤖 Smart Reply</button>
           <button class="btn-ai-small" onclick="aiEmoji()">✨ AI Emoji</button>
-          <!-- FIX: Voice ki id pettam - app.js ki kavali -->
           <button id="voiceBtn" class="btn-ai-small" onclick="sendVoice()">🎤 Voice</button>
           <button class="btn-ai-small" onclick="sendPhoto()">🖼️ Photo</button>
           <button class="btn-ai-small" onclick="sendCamera()">📷 Camera</button>
@@ -407,7 +241,6 @@ setInterval(cleanChatHeader, 1000);
     <button onclick="document.getElementById('profilePopup').style.display='none'" style="background:#22c55e;color:white;border:none;padding:10px 25px;border-radius:10px;cursor:pointer;font-size:16px;">Close</button>
   </div>
 </div>
-<!-- FIX: Camera lo Front/Back button add chesam -->
 <div id="cameraBox" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:black;z-index:9999;text-align:center;">
   <video id="camVideo" autoplay playsinline style="width:100%;max-height:80vh;object-fit:cover;"></video><br>
   <button onclick="takePhoto()" style="background:#22c55e;color:white;border:none;padding:15px 30px;border-radius:15px;font-size:18px;margin-top:10px;">📸 Click Photo</button>
@@ -470,7 +303,15 @@ function toggleMenu(){
     m.style.display='none'; bg.style.display='none';
   }
 }
-// FIX: app.js lo lekapoina functions - error rakunda ikkada pettam
+function toggleChatMenu(){
+  var m = document.getElementById('chatMenu');
+  if(!m) return;
+  if(m.style.display==='none' || m.style.display===''){
+    m.style.display='flex';
+  } else {
+    m.style.display='none';
+  }
+}
 function aiBioProfile(){ if(typeof aiBio==='function') aiBio(); else alert('AI Bio - Profile lo Bio Input lo rayi mawa!'); }
 function openChat(chatUser){
   if(typeof openChatUser==='function' && chatUser){
