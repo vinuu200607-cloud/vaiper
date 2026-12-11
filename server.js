@@ -1,6 +1,20 @@
 // ===== VAIPER SERVER.JS - FULL + SEEN FIX =====
 const webpush = require('web-push');
 webpush.setVapidDetails('mailto:vinu@vaiper.com', process.env.VAPID_PUBLIC || 'BEMcDLrwniEg_hY0_xN1xs5iZzZmUMJ0_iZs2SiuYfWl7HeZ-lJPrGDqWDJhOJV8pZpAOmvVh1RnQ5h1Vqjf1tI', process.env.VAPID_PRIVATE || '5xDs_hbRHe7A1ktk7QApzUCki9aqBnzGokoOsOAIIRc');
+// ✅ SUBS FIX - Ikkada Pettali!
+let subs = [];
+
+function sendPushToAll(title, body) {
+  try{
+    if(!subs || subs.length === 0) return;
+    subs.forEach(s => {
+      if(!s || !s.endpoint) return;
+      webpush.sendNotification(s, JSON.stringify({ title, body })).catch(e => {
+        if(e.statusCode === 410 || e.statusCode === 404) subs = subs.filter(x => x.endpoint !== s.endpoint);
+      });
+    });
+  }catch(e){ console.log('Push Error - Parledu:', e.message); }
+}
 const express = require('express'); const path = require('path'); const http = require('http'); const mysql = require('mysql2/promise'); const { Server } = require('socket.io');
 const app = express(); const multer = require('multer');
 const storage = multer.diskStorage({ destination: 'uploads/', filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname) });
