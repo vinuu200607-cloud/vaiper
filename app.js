@@ -293,81 +293,45 @@ let typingNotified = false; let msgInput = document.getElementById("msgText"); i
 function openChat(chatUser){ if(typeof openChatUser==='function' && chatUser){ let id = typeof chatUser==='object' ? (chatUser.id||chatUser.username) : chatUser; openChatUser(id); } }
 
 
-// ✅ HTML TOUCH CHEYAKUNDA - SUPER CLEAN V2
+// ✅ FINAL - ID VADHU - ANNI BUTTONS CLEAN
 function cleanChatHeader(){
-  let header = document.getElementById('chatHeader');
-  if(!header) return;
+  let h = document.getElementById('chatHeader');
+  if(!h) return;
 
-  // 1. Header - Neat Style
-  header.style.display = 'flex';
-  header.style.alignItems = 'center';
-  header.style.justifyContent = 'space-between';
-  header.style.gap = '10px';
-  header.style.padding = '10px 12px';
-  header.style.flexWrap = 'nowrap';
-  header.style.background = 'rgba(255,255,255,0.08)';
-  header.style.borderRadius = '14px';
+  h.style.cssText = 'display:flex !important;align-items:center !important;justify-content:space-between !important;gap:10px !important;padding:10px 12px !important;flex-wrap:nowrap !important;background:rgba(255,255,255,0.08) !important;border-radius:14px !important;overflow:hidden !important;';
 
-  // 2. Avatar - Round - Peddaga
-  let av = document.getElementById('chatAvatar');
-  if(av){ av.style.width='42px'; av.style.height='42px'; av.style.borderRadius='50%'; av.style.objectFit='cover'; }
+  // Avatar + Name unna div - Left lo petti
+  let left = h.children[0];
+  if(left){ left.style.display='flex'; left.style.alignItems='center'; left.style.gap='10px'; left.style.flex='1'; left.style.minWidth='0'; left.style.overflow='hidden'; }
 
-  // 3. Name - Peddaga
-  let nm = document.getElementById('chatName');
-  if(nm){ nm.style.fontSize='16px'; nm.style.fontWeight='700'; nm.style.color='#fff'; }
-
-  // 4. Last seen / Stats - Daachu - Kani Online matrame unchu
-  let stats = document.getElementById('chatStats');
-  if(stats) stats.style.display = 'none';
-
-  // 5. Vanish Bar - Daachu
-  let vanish = document.getElementById('vanishBar');
-  if(vanish) vanish.style.display = 'none';
-
-  // 6. Extra buttons - Daachi - Menu lo pettali
-  let follow = document.getElementById('followBtn');
-  let sel = document.getElementById('selectBtn');
-  let full = document.querySelector('button[onclick*="toggleFull"]');
-  let del = document.querySelector('button[onclick*="deleteSelected"]');
-  let emoji = document.querySelector('button[onclick*="toggleEmoji"], button[onclick*="Emoji"]');
-
-  // Menu lekapothe - Create chey - JS tho matrame!
-  let menu = document.getElementById('jsChatMenu');
-  if(!menu){
-    menu = document.createElement('div');
-    menu.id = 'jsChatMenu';
-    menu.style.cssText = 'display:none;position:absolute;right:12px;top:58px;background:#1e1e2e;border-radius:12px;padding:8px;flex-direction:column;gap:4px;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,0.5);min-width:170px;';
-    header.style.position = 'relative';
-    header.appendChild(menu);
-
-    // ⋮ Button - Create chey
-    let dots = document.createElement('button');
-    dots.textContent = '⋮';
-    dots.style.cssText = 'width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,0.12);font-size:20px;color:#fff;cursor:pointer;';
-    dots.onclick = ()=>{ menu.style.display = (menu.style.display==='none'?'flex':'none'); };
-    header.appendChild(dots);
-  }
-
-  // Follow / Select / Full / Delete - Menu loki move chey
-  [follow, sel, full, del, emoji].forEach(b=>{
-    if(b && b.parentNode !== menu){
-      b.style.display = 'block';
-      b.style.background = 'transparent';
-      b.style.border = 'none';
-      b.style.color = '#fff';
-      b.style.textAlign = 'left';
-      b.style.padding = '10px';
-      b.style.borderRadius = '8px';
-      b.style.fontSize = '14px';
-      b.style.width = '100%';
-      menu.appendChild(b);
+  // ✅ ANNI BUTTONS - Daachu - Call tappa
+  let btns = h.querySelectorAll('button');
+  btns.forEach(b=>{
+    let txt = (b.textContent || '') + ' ' + (b.getAttribute('onclick') || '');
+    // Call button matrame unchu
+    if(txt.includes('startVoiceCall') || txt.includes('📞') || b.innerHTML.includes('📞')){
+      b.style.cssText = 'display:flex !important;width:40px !important;height:40px !important;border-radius:50% !important;background:#22c55e !important;align-items:center !important;justify-content:center !important;flex-shrink:0 !important;';
+    } else {
+      b.style.display = 'none !important';
     }
   });
 
-  // Call button matrame bayata unchali - Green ga
-  let call = document.querySelector('button[onclick*="startVoiceCall"]');
-  if(call){ call.style.display='flex'; call.style.width='38px'; call.style.height='38px'; call.style.borderRadius='50%'; call.style.background='#22c55e'; call.style.alignItems='center'; call.style.justifyContent='center'; }
+  // ✅ Last seen / Sent / Disappear - Unna anni divs - Daachu
+  h.querySelectorAll('div, span, small').forEach(el=>{
+    let t = el.textContent || '';
+    if(t.includes('Last seen') || t.includes('recently') || t.includes('Disappear')){
+      // Name unna div kadu ani check chesi daachu
+      if(!el.id || (el.id !== 'chatName' && el.id !== 'chatStatus')){
+        // Chinnadi matrame daachu - Pedda div ni touch cheyaku
+        if(el.children.length === 0) el.style.display = 'none';
+      }
+    }
+  });
+
+  // Disappear select - Daachu
+  let dis = document.getElementById('disappearSelect');
+  if(dis) dis.style.display = 'none';
+  let vb = document.getElementById('vanishBar');
+  if(vb) vb.style.display = 'none';
 }
-setInterval(cleanChatHeader, 500);
-// ✅ Page open ayinappudu + Chat open chesinappudu - Clean chey
-setInterval(cleanChatHeader, 500);
+setInterval(cleanChatHeader, 300);
