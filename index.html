@@ -130,6 +130,60 @@ body { margin: 0 !important; padding-top: 52px !important; }
   #messages{ min-height:55vh !important; }
 }
 
+
+/* ✅ HTML MUKKAKUNDA - CSS MATRAMAE - CLEAN FIX */
+
+/* Header - Neat - 1 Line */
+.chat-header, [id*="chatHeader"], .chat-top{
+  display:flex !important;
+  align-items:center !important;
+  flex-wrap:wrap !important;
+  gap:6px !important;
+  padding:10px !important;
+  overflow:hidden !important;
+}
+
+/* ✅ Extra buttons - Anni - Daachu */
+.chat-header button:nth-child(n+4),
+.chat-header select{
+  display:none !important;
+}
+
+/* ✅ Follow / Select / Disappear / Delete - Daachu - Mobile lo kuda */
+button[onclick*="follow"],
+button[onclick*="Select"],
+button[onclick*="Disappear"],
+button[onclick*="deleteMySent"]{
+  display:none !important;
+}
+
+/* ✅ Last seen / Sent - Irukku - Poku - Kindha line lo */
+.chat-header small, .chat-header span{
+  font-size:11px !important;
+  white-space:nowrap !important;
+}
+
+/* ✅ Name - Peddaga - Clear ga */
+.chat-header h3, .chat-header b{
+  font-size:16px !important;
+  margin:0 !important;
+}
+
+/* ✅ Chat Box - Peddaga */
+#messages, .messages{
+  min-height:60vh !important;
+  padding:12px !important;
+}
+.msg{ max-width:80% !important; }
+
+/* ✅ MOBILE - Inka Neat */
+@media(max-width:768px){
+  .chat-header{ padding:8px !important; gap:4px !important; }
+  .chat-header button{ padding:5px 8px !important; font-size:11px !important; }
+  #messages{ min-height:55vh !important; }
+  .msg{ max-width:85% !important; font-size:14px !important; }
+}
+ 
  
 </style>
 </head>
