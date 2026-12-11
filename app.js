@@ -293,51 +293,61 @@ let typingNotified = false; let msgInput = document.getElementById("msgText"); i
 function openChat(chatUser){ if(typeof openChatUser==='function' && chatUser){ let id = typeof chatUser==='object' ? (chatUser.id||chatUser.username) : chatUser; openChatUser(id); } }
 
 
-// ✅ FINAL LAYOUT - Profile | Name | Offline | Buttons
 function cleanChatHeader(){
-  let h = document.getElementById('chatHeader');
+  var h = document.getElementById('chatHeader');
   if(!h) return;
+  h.style.display = 'flex';
+  h.style.flexDirection = 'column';
+  h.style.gap = '8px';
+  h.style.padding = '12px';
+  h.style.background = 'rgba(255,255,255,0.08)';
+  h.style.borderRadius = '16px';
 
-  h.style.cssText = 'display:flex !important;flex-direction:column !important;gap:8px !important;padding:12px !important;background:rgba(255,255,255,0.08) !important;border-radius:16px !important;';
-
-  // 1. Top Row - Profile + Name + Username + Offline + Last seen
-  let top = h.children[0];
-  if(top){
-    top.style.cssText = 'display:flex !important;align-items:center !important;gap:10px !important;width:100% !important;';
+  var av = document.getElementById('chatAvatar');
+  if(av){
+    av.style.width = '46px';
+    av.style.height = '46px';
+    av.style.borderRadius = '50%';
+    av.style.flexShrink = '0';
   }
-  // Avatar - Round
-  let av = document.getElementById('chatAvatar');
-  if(av){ av.style.width='46px'; av.style.height='46px'; av.style.borderRadius='50%'; av.style.flexShrink='0'; }
 
-  // Name - Peddaga
-  let nm = document.getElementById('chatName');
-  if(nm){ nm.style.fontSize='17px'; nm.style.fontWeight='700'; nm.style.color='#fff'; nm.style.display='block'; }
+  var nm = document.getElementById('chatName');
+  if(nm){
+    nm.style.fontSize = '17px';
+    nm.style.fontWeight = '700';
+    nm.style.color = '#fff';
+    nm.style.display = 'block';
+  }
 
-  // Username + Offline + Last seen - Kindha - Okka line lo
-  let st = document.getElementById('chatStatus');
-  if(st){ st.style.fontSize='12px'; st.style.color='#aaa'; st.style.display='block'; }
+  var st = document.getElementById('chatStatus');
+  if(st){
+    st.style.fontSize = '12px';
+    st.style.color = '#aaa';
+    st.style.display = 'block';
+  }
 
-  // 2. Bottom Row - Buttons - Veru line lo
-  let btns = h.querySelectorAll('button');
-  btns.forEach(b=>{
-    let t = b.textContent + b.getAttribute('onclick');
-    if(t.includes('startVoiceCall')){
-      b.style.cssText = 'display:flex !important;padding:8px 14px !important;border-radius:20px !important;background:#22c55e !important;color:#fff !important;font-size:13px !important;align-items:center !important;gap:6px !important;';
-      b.innerHTML = '📞 Call';
-    } else if(t.includes('Follow')){
-      b.style.cssText = 'display:flex !important;padding:8px 14px !important;border-radius:20px !important;background:#a855f7 !important;color:#fff !important;font-size:13px !important;';
-    } else {
-      b.style.display = 'none !important';
-    }
-  });
+  var stats = document.getElementById('chatStats');
+  if(stats){
+    stats.style.display = 'block';
+    stats.style.fontSize = '11px';
+    stats.style.color = '#888';
+  }
 
-  // Last seen - Daachaku - Kani chinnaga - Status pakkana petti
-  let stats = document.getElementById('chatStats');
-  if(stats){ stats.style.display='block'; stats.style.fontSize='11px'; stats.style.color='#888'; }
+  var vb = document.getElementById('vanishBar');
+  if(vb){
+    vb.style.display = 'none';
+  }
 
-  let vb = document.getElementById('vanishBar');
-  if(vb) vb.style.display='none';
+  var btns = h.querySelectorAll('button');
+  for(var i=0; i<btns.length; i++){
+    var b = btns[i];
+    b.style.display = 'flex';
+    b.style.padding = '7px 12px';
+    b.style.borderRadius = '20px';
+    b.style.fontSize = '13px';
+    b.style.alignItems = 'center';
+    b.style.gap = '5px';
+    b.style.flexShrink = '0';
+  }
 }
-setInterval(cleanChatHeader, 500);
-}
-setInterval(cleanChatHeader, 300);
+setInterval(cleanChatHeader, 1000);
