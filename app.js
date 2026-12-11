@@ -293,45 +293,51 @@ let typingNotified = false; let msgInput = document.getElementById("msgText"); i
 function openChat(chatUser){ if(typeof openChatUser==='function' && chatUser){ let id = typeof chatUser==='object' ? (chatUser.id||chatUser.username) : chatUser; openChatUser(id); } }
 
 
-// ✅ FINAL - ID VADHU - ANNI BUTTONS CLEAN
+// ✅ FINAL LAYOUT - Profile | Name | Offline | Buttons
 function cleanChatHeader(){
   let h = document.getElementById('chatHeader');
   if(!h) return;
 
-  h.style.cssText = 'display:flex !important;align-items:center !important;justify-content:space-between !important;gap:10px !important;padding:10px 12px !important;flex-wrap:nowrap !important;background:rgba(255,255,255,0.08) !important;border-radius:14px !important;overflow:hidden !important;';
+  h.style.cssText = 'display:flex !important;flex-direction:column !important;gap:8px !important;padding:12px !important;background:rgba(255,255,255,0.08) !important;border-radius:16px !important;';
 
-  // Avatar + Name unna div - Left lo petti
-  let left = h.children[0];
-  if(left){ left.style.display='flex'; left.style.alignItems='center'; left.style.gap='10px'; left.style.flex='1'; left.style.minWidth='0'; left.style.overflow='hidden'; }
+  // 1. Top Row - Profile + Name + Username + Offline + Last seen
+  let top = h.children[0];
+  if(top){
+    top.style.cssText = 'display:flex !important;align-items:center !important;gap:10px !important;width:100% !important;';
+  }
+  // Avatar - Round
+  let av = document.getElementById('chatAvatar');
+  if(av){ av.style.width='46px'; av.style.height='46px'; av.style.borderRadius='50%'; av.style.flexShrink='0'; }
 
-  // ✅ ANNI BUTTONS - Daachu - Call tappa
+  // Name - Peddaga
+  let nm = document.getElementById('chatName');
+  if(nm){ nm.style.fontSize='17px'; nm.style.fontWeight='700'; nm.style.color='#fff'; nm.style.display='block'; }
+
+  // Username + Offline + Last seen - Kindha - Okka line lo
+  let st = document.getElementById('chatStatus');
+  if(st){ st.style.fontSize='12px'; st.style.color='#aaa'; st.style.display='block'; }
+
+  // 2. Bottom Row - Buttons - Veru line lo
   let btns = h.querySelectorAll('button');
   btns.forEach(b=>{
-    let txt = (b.textContent || '') + ' ' + (b.getAttribute('onclick') || '');
-    // Call button matrame unchu
-    if(txt.includes('startVoiceCall') || txt.includes('📞') || b.innerHTML.includes('📞')){
-      b.style.cssText = 'display:flex !important;width:40px !important;height:40px !important;border-radius:50% !important;background:#22c55e !important;align-items:center !important;justify-content:center !important;flex-shrink:0 !important;';
+    let t = b.textContent + b.getAttribute('onclick');
+    if(t.includes('startVoiceCall')){
+      b.style.cssText = 'display:flex !important;padding:8px 14px !important;border-radius:20px !important;background:#22c55e !important;color:#fff !important;font-size:13px !important;align-items:center !important;gap:6px !important;';
+      b.innerHTML = '📞 Call';
+    } else if(t.includes('Follow')){
+      b.style.cssText = 'display:flex !important;padding:8px 14px !important;border-radius:20px !important;background:#a855f7 !important;color:#fff !important;font-size:13px !important;';
     } else {
       b.style.display = 'none !important';
     }
   });
 
-  // ✅ Last seen / Sent / Disappear - Unna anni divs - Daachu
-  h.querySelectorAll('div, span, small').forEach(el=>{
-    let t = el.textContent || '';
-    if(t.includes('Last seen') || t.includes('recently') || t.includes('Disappear')){
-      // Name unna div kadu ani check chesi daachu
-      if(!el.id || (el.id !== 'chatName' && el.id !== 'chatStatus')){
-        // Chinnadi matrame daachu - Pedda div ni touch cheyaku
-        if(el.children.length === 0) el.style.display = 'none';
-      }
-    }
-  });
+  // Last seen - Daachaku - Kani chinnaga - Status pakkana petti
+  let stats = document.getElementById('chatStats');
+  if(stats){ stats.style.display='block'; stats.style.fontSize='11px'; stats.style.color='#888'; }
 
-  // Disappear select - Daachu
-  let dis = document.getElementById('disappearSelect');
-  if(dis) dis.style.display = 'none';
   let vb = document.getElementById('vanishBar');
-  if(vb) vb.style.display = 'none';
+  if(vb) vb.style.display='none';
+}
+setInterval(cleanChatHeader, 500);
 }
 setInterval(cleanChatHeader, 300);
