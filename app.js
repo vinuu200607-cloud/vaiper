@@ -291,3 +291,36 @@ socket.on('ice-candidate', async (data) => { if(peerConn && data.candidate) { tr
 socket.on('call-ended', () => { endCall(); });
 let typingNotified = false; let msgInput = document.getElementById("msgText"); if(msgInput){ msgInput.addEventListener("input", function(){ if(!typingNotified){ typingNotified = true; showTyping(); setTimeout(function(){ typingNotified = false; }, 5000); } }); }
 function openChat(chatUser){ if(typeof openChatUser==='function' && chatUser){ let id = typeof chatUser==='object' ? (chatUser.id||chatUser.username) : chatUser; openChatUser(id); } }
+
+
+// ✅ HTML TOUCH CHEYAKUNDA - CHAT BOX CLEAN
+function cleanChatHeader(){
+  // Follow / Select / Full / Delete - Daachu
+  let follow = document.getElementById('followBtn');
+  if(follow) follow.style.display = 'none';
+  let sel = document.getElementById('selectBtn');
+  if(sel) sel.style.display = 'none';
+  let full = document.querySelector('button[onclick*="toggleFull"]');
+  if(full) full.style.display = 'none';
+  let del = document.querySelector('button[onclick*="deleteSelected"]');
+  if(del) del.style.display = 'none';
+
+  // Last seen / Sent - Unna div - Daachu
+  let header = document.getElementById('chatHeader');
+  if(header){
+    header.style.display = 'flex';
+    header.style.alignItems = 'center';
+    header.style.justifyContent = 'space-between';
+    header.style.flexWrap = 'wrap';
+    header.style.gap = '8px';
+    header.style.padding = '10px';
+  }
+  // Stats - Daachu
+  let stats = document.getElementById('chatStats');
+  if(stats) stats.style.display = 'none';
+  let vanish = document.getElementById('vanishBar');
+  if(vanish) vanish.style.display = 'none';
+}
+
+// ✅ Page open ayinappudu + Chat open chesinappudu - Clean chey
+setInterval(cleanChatHeader, 500);
