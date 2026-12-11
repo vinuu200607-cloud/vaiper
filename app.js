@@ -115,7 +115,51 @@ function showSignupMode(){ document.getElementById('fullName').style.display='bl
 function logout(){localStorage.removeItem('vaiper_user');localStorage.removeItem('vaiper_selected');location.reload();}
 function showApp(){ document.getElementById('auth').style.display='none'; document.getElementById('main').style.display='block'; document.getElementById('myName').innerText=currentUser.name; document.getElementById('profName').innerText=currentUser.name+' @'+currentUser.username; document.getElementById('profBio').innerText=currentUser.bio; socket.emit('user-login', currentUser); loadUsers(); loadPosts(); loadProfile(); }
 function showTab(t){ ['home','ai','profile'].forEach(x=>{document.getElementById('tab-'+x).style.display=(x===t?'block':'none');}); if(t==='profile') loadProfile(); if(t==='home') loadPosts(); }
-async function loadUsers(){ try{ const res = await fetch('/api/my-chats/' +currentUser.id); allUsers = await res.json(); }catch(e){} if(selectedUser){ let fresh = allUsers.find(u=>String(u.id)===String(selectedUser.id) || String(u.username)===String(selectedUser.username)); if(fresh) selectedUser = fresh; } const q=(document.getElementById('searchUser')?.value||'').toLowerCase(); let list=allUsers.filter(u=>String(u.id)!==String(currentUser.id) && String(u.username)!==String(currentUser.username) && (u.name.toLowerCase().includes(q)||u.username.toLowerCase().includes(q))); if(q){ try{ const sr = await fetch('/api/users'); const su = await sr.json(); searchCache = su; su.forEach(u=>{ if(String(u.id)===String(currentUser.id) || String(u.username)===String(currentUser.username)) return; if(((u.name||'').toLowerCase().includes(q)||(u.username||'').toLowerCase().includes(q))){ if(!list.find(x=>String(x.id)===String(u.id))) list.push(u); } }); }catch(e){} } if(list.length===0) document.getElementById('userList').innerHTML='<p>Search and Find ur Friend\'s id and Chat!</p>'; else document.getElementById('userList').innerHTML=list.map(u=>`<div onclick="openChatUser('${u.id}')" style="padding:14px;cursor:pointer;border-bottom:1px solid #eee;display:flex;align-items:center;gap:10px"><div style="width:40px;height:40px;border-radius:50%;background:#a855f7;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;overflow:hidden;flex-shrink:0">${(u.profilePic||u.profile_pic||u.avatar)?`<img src="${u.profilePic||u.profile_pic||u.avatar}" style="width:100%;height:100%;object-fit:cover">`:u.name[0].toUpperCase()}</div><div style="flex:1"><b>${u.name}</b><br><small>@${u.username}</small></div><span style="color:${onlineUsersList.includes(u.username)?'#22c55e':'#999'}">${onlineUsersList.includes(u.username)?'• Online':'• Offline'}</span></div>`).join(''); let savedId = localStorage.getItem('vaiper_selected'); if(savedId && !selectedUser){ let u = allUsers.find(x=>String(x.id)===String(savedId) || String(x.username)===String(savedId)); if(u) openChatUser(u.id); } }
+async function loadUsers(){
+  try{
+    const res = await fetch('/api/my-chats/' + currentUser.id);
+    allUsers = await res.json();
+  }catch(e){}
+
+  const q = (document.getElementById('searchUser')?.value || '').toLowerCase().trim();
+
+  // ✅ CASE 1 - Search cheyakapothe - Chat chesina vallu MATRAMAE
+  let list = [];
+  if(!q){
+    list = allUsers.filter(u => String(u.id) !== String(currentUser.id) && String(u.username) !== String(currentUser.username));
+  }
+  // ✅ CASE 2 - Search chesthe - Andharilo vethuku - Kotha vallu kuda vastharu
+  else {
+    try{
+      const sr = await fetch('/api/users');
+      const su = await sr.json();
+      searchCache = su;
+      list = su.filter(u => {
+        if(String(u.id) === String(currentUser.id) || String(u.username) === String(currentUser.username)) return false;
+        return (u.name || '').toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q);
+      });
+    }catch(e){}
+  }
+
+  if(list.length === 0){
+    if(!q){
+      document.getElementById('userList').innerHTML = '<p style="text-align:center;color:#aaa;padding:15px;">Chat chesina vallu evaru leru!<br>Paina Search lo friend name type chey! 🔍</p>';
+    } else {
+      document.getElementById('userList').innerHTML = '<p style="text-align:center;color:#aaa;padding:15px;">Evaru dorakaledu!</p>';
+    }
+  } else {
+    document.getElementById('userList').innerHTML = list.map(u => `<div onclick="openChatUser('${u.id}')" style="padding:14px;cursor:pointer;border-bottom:1px solid #eee;display:flex;align-items:center;gap:10px"><div style="width:40px;height:40px;border-radius:50%;background:#a855f7;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;overflow:hidden;flex-shrink:0">${(u.profilePic||u.profile_pic||u.avatar)?`<img src="${u.profilePic||u.profile_pic||u.avatar}" style="width:100%;height:100%;object-fit:cover">`:u.name[0].toUpperCase()}</div><div style="flex:1"><b>${u.name}</b><br><small>@${u.username}</small></div><span style="color:${onlineUsersList.includes(u.username)?'#22c55e':'#999'}">${onlineUsersList.includes(u.username)?'• Online':'• Offline'}</span></div>`).join('');
+  }
+
+  let savedId = localStorage.getItem('vaiper_selected');
+  if(savedId && !selectedUser){
+    let u = allUsers.find(x => String(x.id) === String(savedId) || String(x.username) === String(savedId));
+    if(u) openChatUser(u.id);
+  }
+}
+
+// ✅ Search type chesthe matrame loadUsers piluvu
+document.getElementById('searchUser')?.addEventListener('input', ()=>{ loadUsers(); });
 function openChatUser(id){
   isAIChat=false; selectedUser=allUsers.find(u=>String(u.id)===String(id) || String(u.username)===String(id)) || searchCache.find(u=>String(u.id)===String(id) || String(u.username)===String(id));
   if(selectedUser && !allUsers.find(u=>String(u.id)===String(selectedUser.id))) allUsers.push(selectedUser);
