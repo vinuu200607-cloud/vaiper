@@ -293,34 +293,81 @@ let typingNotified = false; let msgInput = document.getElementById("msgText"); i
 function openChat(chatUser){ if(typeof openChatUser==='function' && chatUser){ let id = typeof chatUser==='object' ? (chatUser.id||chatUser.username) : chatUser; openChatUser(id); } }
 
 
-// ✅ HTML TOUCH CHEYAKUNDA - CHAT BOX CLEAN
+// ✅ HTML TOUCH CHEYAKUNDA - SUPER CLEAN V2
 function cleanChatHeader(){
-  // Follow / Select / Full / Delete - Daachu
-  let follow = document.getElementById('followBtn');
-  if(follow) follow.style.display = 'none';
-  let sel = document.getElementById('selectBtn');
-  if(sel) sel.style.display = 'none';
-  let full = document.querySelector('button[onclick*="toggleFull"]');
-  if(full) full.style.display = 'none';
-  let del = document.querySelector('button[onclick*="deleteSelected"]');
-  if(del) del.style.display = 'none';
-
-  // Last seen / Sent - Unna div - Daachu
   let header = document.getElementById('chatHeader');
-  if(header){
-    header.style.display = 'flex';
-    header.style.alignItems = 'center';
-    header.style.justifyContent = 'space-between';
-    header.style.flexWrap = 'wrap';
-    header.style.gap = '8px';
-    header.style.padding = '10px';
-  }
-  // Stats - Daachu
+  if(!header) return;
+
+  // 1. Header - Neat Style
+  header.style.display = 'flex';
+  header.style.alignItems = 'center';
+  header.style.justifyContent = 'space-between';
+  header.style.gap = '10px';
+  header.style.padding = '10px 12px';
+  header.style.flexWrap = 'nowrap';
+  header.style.background = 'rgba(255,255,255,0.08)';
+  header.style.borderRadius = '14px';
+
+  // 2. Avatar - Round - Peddaga
+  let av = document.getElementById('chatAvatar');
+  if(av){ av.style.width='42px'; av.style.height='42px'; av.style.borderRadius='50%'; av.style.objectFit='cover'; }
+
+  // 3. Name - Peddaga
+  let nm = document.getElementById('chatName');
+  if(nm){ nm.style.fontSize='16px'; nm.style.fontWeight='700'; nm.style.color='#fff'; }
+
+  // 4. Last seen / Stats - Daachu - Kani Online matrame unchu
   let stats = document.getElementById('chatStats');
   if(stats) stats.style.display = 'none';
+
+  // 5. Vanish Bar - Daachu
   let vanish = document.getElementById('vanishBar');
   if(vanish) vanish.style.display = 'none';
-}
 
+  // 6. Extra buttons - Daachi - Menu lo pettali
+  let follow = document.getElementById('followBtn');
+  let sel = document.getElementById('selectBtn');
+  let full = document.querySelector('button[onclick*="toggleFull"]');
+  let del = document.querySelector('button[onclick*="deleteSelected"]');
+  let emoji = document.querySelector('button[onclick*="toggleEmoji"], button[onclick*="Emoji"]');
+
+  // Menu lekapothe - Create chey - JS tho matrame!
+  let menu = document.getElementById('jsChatMenu');
+  if(!menu){
+    menu = document.createElement('div');
+    menu.id = 'jsChatMenu';
+    menu.style.cssText = 'display:none;position:absolute;right:12px;top:58px;background:#1e1e2e;border-radius:12px;padding:8px;flex-direction:column;gap:4px;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,0.5);min-width:170px;';
+    header.style.position = 'relative';
+    header.appendChild(menu);
+
+    // ⋮ Button - Create chey
+    let dots = document.createElement('button');
+    dots.textContent = '⋮';
+    dots.style.cssText = 'width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,0.12);font-size:20px;color:#fff;cursor:pointer;';
+    dots.onclick = ()=>{ menu.style.display = (menu.style.display==='none'?'flex':'none'); };
+    header.appendChild(dots);
+  }
+
+  // Follow / Select / Full / Delete - Menu loki move chey
+  [follow, sel, full, del, emoji].forEach(b=>{
+    if(b && b.parentNode !== menu){
+      b.style.display = 'block';
+      b.style.background = 'transparent';
+      b.style.border = 'none';
+      b.style.color = '#fff';
+      b.style.textAlign = 'left';
+      b.style.padding = '10px';
+      b.style.borderRadius = '8px';
+      b.style.fontSize = '14px';
+      b.style.width = '100%';
+      menu.appendChild(b);
+    }
+  });
+
+  // Call button matrame bayata unchali - Green ga
+  let call = document.querySelector('button[onclick*="startVoiceCall"]');
+  if(call){ call.style.display='flex'; call.style.width='38px'; call.style.height='38px'; call.style.borderRadius='50%'; call.style.background='#22c55e'; call.style.alignItems='center'; call.style.justifyContent='center'; }
+}
+setInterval(cleanChatHeader, 500);
 // ✅ Page open ayinappudu + Chat open chesinappudu - Clean chey
 setInterval(cleanChatHeader, 500);
