@@ -54,9 +54,26 @@ io.on('connection', (socket) => {
   });
   socket.on('send-message', async (data) => {
     try{
-      const senderUser = online[socket.id]; const senderName = senderUser ? senderUser.username : (data.sender || data.from);
-      const receiverUser = Object.values(online).find(u => String(u.id) === String(data.to) || String(u.username) === String(data.to));
-      const receiverName = receiverUser ? receiverUser.username : (data.receiver || data.to);
+     // ✅ RECEIVER FIX
+let senderName = data.from;
+let senderUser = online[socket.id];
+if(senderUser) senderName = senderUser.username;
+else {
+  try{
+    const [sRows] = await db.query('SELECT username FROM users WHERE id = ? OR username = ? LIMIT 1', [data.from, data.from]);
+    if(sRows.length > 0) senderName = sRows[0].username;
+  }catch(e){}
+}
+let receiverName = data.to;
+let receiverUser = Object.values(online).find(u => String(u.id) === String(data.to) || String(u.username) === String(data.to));
+if(receiverUser){
+  receiverName = receiverUser.username;
+} else {
+  try{
+    const [rRows] = await db.query('SELECT username FROM users WHERE id = ? OR username = ? LIMIT 1', [data.to, data.to]);
+    if(rRows.length > 0) receiverName = rRows[0].username;
+  }catch(e){}
+}
       const timeLabel = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
       let pushText = data.text || ''; if(data.image) pushText = '📷 Photo pampadu!'; if(data.voice) pushText = '🎤 Voice Message';
       sendPushToAll(senderName + " 💬", pushText + " • " + timeLabel);
@@ -66,9 +83,13 @@ io.on('connection', (socket) => {
         else if(typeof data.reply_to === 'string'){ if(data.reply_to === '[object Object]') replyToObj = null; else if(data.reply_to.trim().startsWith('{')){ try{ replyToObj = JSON.parse(data.reply_to); }catch(e){ replyToObj = { from: 'User', text: data.reply_to }; } } else replyToObj = { from: 'User', text: data.reply_to }; }
         if(replyToObj) replyToStr = JSON.stringify(replyToObj);
       }
-      const [result] = await db.query('INSERT INTO messages (sender, receiver, text, time, reply_to, image, voice) VALUES (?,?,?,?,?,?,?)', [senderName, receiverName, data.text || '', data.time || Date.now(), replyToStr, data.image || null, data.voice || null]);
-      let fullMsg = {...data, id: result.insertId, sender: senderName, receiver: receiverName, from: senderName, to: receiverName, reply_to: replyToObj};
-      io.emit('receive-message', fullMsg);
+     let fullMsg = {...data, sender: senderName, receiver: receiverName, from: senderName, to: receiverName, reply_to: replyToObj};
+// ✅ MUNDHU MSG PAMPU - TARUVATHA DB
+io.emit('receive-message', fullMsg);
+try{
+  const [result] = await db.query('INSERT INTO messages (sender, receiver, text, time, reply_to, image, voice) VALUES (?,?,?,?,?,?,?)', [senderName, receiverName, data.text || '', data.time || Date.now(), replyToStr, data.image || null, data.voice || null]);
+  fullMsg.id = result.insertId;
+}catch(dbErr){ console.log('DB Save Fail - Kani Msg Pampincha ✅:', dbErr.message); }
     }catch(e){ console.log('MSG SAVE ERROR:', e.message); }
   });
   function sendToUser(userId, event, payload){ let sid = userSockets[String(userId)]; if(sid && io.sockets.sockets.get(sid)){ io.to(sid).emit(event, payload); } else { io.emit(event, payload); } }
