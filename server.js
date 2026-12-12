@@ -1,9 +1,7 @@
-// ===== VAIPER SERVER.JS - FULL + SEEN FIX =====
+// ===== VAIPER SERVER.JS - FULL + PROFILE PIC + BIO FIX =====
 const webpush = require('web-push');
 webpush.setVapidDetails('mailto:vinu@vaiper.com', process.env.VAPID_PUBLIC || 'BEMcDLrwniEg_hY0_xN1xs5iZzZmUMJ0_iZs2SiuYfWl7HeZ-lJPrGDqWDJhOJV8pZpAOmvVh1RnQ5h1Vqjf1tI', process.env.VAPID_PRIVATE || '5xDs_hbRHe7A1ktk7QApzUCki9aqBnzGokoOsOAIIRc');
-// ✅ SUBS FIX - Ikkada Pettali!
 let subs = [];
-
 function sendPushToAll(title, body) {
   try{
     if(!subs || subs.length === 0) return;
@@ -21,8 +19,8 @@ const storage = multer.diskStorage({ destination: 'uploads/', filename: (req, fi
 const upload = multer({ storage }); app.use('/uploads', express.static('uploads'));
 const server = http.createServer(app); const io = new Server(server, { maxHttpBufferSize: 1e8 });
 app.use(express.json({ limit: '50mb' })); app.use(express.urlencoded({ limit: '50mb', extended: true })); app.use(express.static(path.join(__dirname)));
-const db = mysql.createPool({ host: process.env.DB_HOST || 'mysql-3376badd-vaiper.g.aivencloud.com', port: process.env.DB_PORT || 20428, user: process.env.DB_USER || 'avnadmin', password: process.env.DB_PASS || 'AVNS_4AE-oqpyrBC7nNcAbJv', database: process.env.DB_NAME || 'defaultdb', ssl: { rejectUnauthorized: false }, waitForConnections: true, connectionLimit: 10, queueLimit: 0 });
-// ✅ AUTO FIX
+const db = mysql.createPool({ host: process.env.DB_HOST || 'mysql-3376badd-vaiper.g.aivencloud.com', port: process.env.DB_PORT || 20428, user: process.env.DB_USER || 'avnadmin', password: process.env.DB_PASS || '', database: process.env.DB_NAME || 'defaultdb', ssl: { rejectUnauthorized: false }, waitForConnections: true, connectionLimit: 10, queueLimit: 0 });
+
 async function ensureColumn(table, column, type){
   try{
     const [rows] = await db.query(`SHOW COLUMNS FROM ${table} LIKE ?`, [column]);
@@ -32,22 +30,48 @@ async function ensureColumn(table, column, type){
     }
   }catch(e){ console.log('Column check:', e.message); }
 }
-
 (async ()=>{
   await ensureColumn('messages', 'image', 'LONGTEXT');
   await ensureColumn('messages', 'voice', 'LONGTEXT');
   await ensureColumn('messages', 'reply_to', 'LONGTEXT');
+  // ===== PROFILE FIX - Ivi Lekapothe Bio/Pic Save Avvadu =====
+  await ensureColumn('users', 'bio', 'TEXT');
+  await ensureColumn('users', 'profile_pic', 'LONGTEXT');
+  await ensureColumn('users', 'about', 'TEXT');
   console.log('DB Ready ✅');
 })();
+
 app.post('/api/subscribe', (req, res) => { let subData = req.body; if (req.body && req.body.sub) subData = req.body.sub; if(!subData || !subData.endpoint) return res.json({ok:false, msg:'endpoint ledu'}); const exists = subs.find(s => s.endpoint === subData.endpoint); if(!exists) subs.push(subData); res.json({ ok: true }); });
-function sendPushToAll(title, body) { subs = subs.filter(s => s && s.endpoint); subs.forEach(s => { webpush.sendNotification(s, JSON.stringify({ title, body })).catch(e => { if(e.statusCode === 410 || e.statusCode === 404) subs = subs.filter(x => x.endpoint !== s.endpoint); }); }); }
+
 app.post('/api/signup', async (req, res) => { const { name, username, password } = req.body; try{ const [rows] = await db.query('SELECT * FROM users WHERE username=?', [username]); if(rows.length>0) return res.json({ok:false, msg:'Username already undhi!'}); const id = Date.now(); await db.query('INSERT INTO users (id, name, username, password) VALUES (?,?,?,?)', [id, name, username, password]); res.json({ok:true, user:{id, name, username, password}}); }catch(e){ res.json({ok:false, msg: e.message}); } });
 app.post('/api/login', async (req, res) => { const { username, password } = req.body; const [rows] = await db.query('SELECT * FROM users WHERE username=? AND password=?', [username, password]); if(rows.length===0) return res.json({ok:false, msg:'Wrong! Username / Password thappu!'}); res.json({ok:true, user: rows[0]}); });
-app.get('/api/users', async (req,res) => { const [rows] = await db.query('SELECT id,name,username,profile_pic FROM users'); res.json(rows); });
-app.get('/api/my-chats/:userId', async (req,res) => { try{ const [uRows] = await db.query('SELECT username FROM users WHERE id=?', [req.params.userId]); if(uRows.length===0) return res.json([]); const me = uRows[0].username; const [rows] = await db.query(`SELECT DISTINCT u.id, u.name, u.username, u.profile_pic FROM users u JOIN messages m ON (u.username = m.sender OR u.username = m.receiver) WHERE (m.sender = ? OR m.receiver = ?) AND u.username != ?`, [me, me, me]);  if(rows.length===0){
-  return res.json([]);
-} res.json(rows); }catch(e){ res.json([]); } });
-app.get('/api/search-users', async (req,res) => { const q = '%' + (req.query.q || '') + '%'; const [rows] = await db.query('SELECT id, name, username, profile_pic FROM users WHERE name LIKE ? OR username LIKE ? LIMIT 10', [q, q]); res.json(rows); });
+
+// ===== PROFILE PIC + BIO - NEW ROUTES =====
+app.get('/api/profile/:username', async (req,res)=>{
+  try{
+    const [rows] = await db.query('SELECT id, name, username, bio, profile_pic FROM users WHERE username=?', [req.params.username]);
+    if(!rows.length) return res.json({ok:false, msg:'User ledu'});
+    res.json({ok:true, ...rows[0], profilePic: rows[0].profile_pic});
+  }catch(e){ res.json({ok:false, msg:e.message}); }
+});
+app.post('/api/save_profile', async (req,res)=>{
+  try{
+    const {username, bio, profile_pic, profilePic} = req.body;
+    const pic = profile_pic || profilePic || null;
+    if(!username) return res.json({ok:false, msg:'Username ledu'});
+    // Bio matrame vasthe pic ni touch cheyaku, pic vasthe rendu update chey
+    if(pic){
+      await db.query('UPDATE users SET bio=?, profile_pic=? WHERE username=?', [bio || '', pic, username]);
+    } else {
+      await db.query('UPDATE users SET bio=? WHERE username=?', [bio || '', username]);
+    }
+    res.json({ok:true});
+  }catch(e){ res.json({ok:false, msg:e.message}); }
+});
+
+app.get('/api/users', async (req,res) => { const [rows] = await db.query('SELECT id,name,username,profile_pic,bio FROM users'); res.json(rows); });
+app.get('/api/my-chats/:userId', async (req,res) => { try{ const [uRows] = await db.query('SELECT username FROM users WHERE id=?', [req.params.userId]); if(uRows.length===0) return res.json([]); const me = uRows[0].username; const [rows] = await db.query(`SELECT DISTINCT u.id, u.name, u.username, u.profile_pic, u.bio FROM users u JOIN messages m ON (u.username = m.sender OR u.username = m.receiver) WHERE (m.sender = ? OR m.receiver = ?) AND u.username != ?`, [me, me, me]); if(rows.length===0){ return res.json([]); } res.json(rows); }catch(e){ res.json([]); } });
+app.get('/api/search-users', async (req,res) => { const q = '%' + (req.query.q || '') + '%'; const [rows] = await db.query('SELECT id, name, username, profile_pic, bio FROM users WHERE name LIKE ? OR username LIKE ? LIMIT 10', [q, q]); res.json(rows); });
 app.get('/api/posts', async (req,res) => { const [rows] = await db.query('SELECT * FROM posts ORDER BY id DESC'); res.json(rows); });
 app.post('/api/posts', async (req,res) => { try{ await db.query('INSERT INTO posts (username, name, text, time) VALUES (?,?,?,?)', [req.body.username, req.body.name, req.body.text, Date.now()]); res.json({ok:true}); }catch(e){ res.json({ok:false, msg:e.message}); } });
 function parseReplyTo(val){ if(!val) return null; if(typeof val === 'object') return val; if(typeof val !== 'string') return null; if(val === '[object Object]') return null; let s = val.trim(); if(s.startsWith('{')){ try{ return JSON.parse(s); }catch(e){ return null; } } return { from: 'User', text: val }; }
@@ -59,37 +83,21 @@ io.on('connection', (socket) => {
     io.emit('online-users', Object.values(online)); socket.emit('all-last-seen', lastSeen);
     try{ const [rows] = await db.query('SELECT * FROM messages ORDER BY id ASC LIMIT 500'); socket.emit('old-messages', rows.map(m=>({id:m.id, from:m.sender, to:m.receiver, sender:m.sender, receiver:m.receiver, text:m.text, image:m.image||null, voice:m.voice||null, time:m.time, reply_to: parseReplyTo(m.reply_to) }))); }catch(e){ console.log('old-msg err', e.message); }
   });
-  // ✅ NIJAM SEEN - SERVER FIX - Sender ki matrame, andariki kaadhu!
   socket.on('markSeen', (data) => {
     let targetSocketId = userSockets[String(data.to)];
     if(targetSocketId && io.sockets.sockets.get(targetSocketId)){
       io.to(targetSocketId).emit('seenUpdate', { from: data.from, to: data.to, time: data.time || Date.now() });
-    } else {
-      console.log('Seen - Receiver offline, Seen pampaledhu:', data.to);
     }
   });
   socket.on('send-message', async (data) => {
     try{
-     // ✅ RECEIVER FIX
-let senderName = data.from;
-let senderUser = online[socket.id];
-if(senderUser) senderName = senderUser.username;
-else {
-  try{
-    const [sRows] = await db.query('SELECT username FROM users WHERE id = ? OR username = ? LIMIT 1', [data.from, data.from]);
-    if(sRows.length > 0) senderName = sRows[0].username;
-  }catch(e){}
-}
-let receiverName = data.to;
-let receiverUser = Object.values(online).find(u => String(u.id) === String(data.to) || String(u.username) === String(data.to));
-if(receiverUser){
-  receiverName = receiverUser.username;
-} else {
-  try{
-    const [rRows] = await db.query('SELECT username FROM users WHERE id = ? OR username = ? LIMIT 1', [data.to, data.to]);
-    if(rRows.length > 0) receiverName = rRows[0].username;
-  }catch(e){}
-}
+      let senderName = data.from;
+      let senderUser = online[socket.id];
+      if(senderUser) senderName = senderUser.username;
+      else { try{ const [sRows] = await db.query('SELECT username FROM users WHERE id = ? OR username = ? LIMIT 1', [data.from, data.from]); if(sRows.length > 0) senderName = sRows[0].username; }catch(e){} }
+      let receiverName = data.to;
+      let receiverUser = Object.values(online).find(u => String(u.id) === String(data.to) || String(u.username) === String(data.to));
+      if(receiverUser){ receiverName = receiverUser.username; } else { try{ const [rRows] = await db.query('SELECT username FROM users WHERE id = ? OR username = ? LIMIT 1', [data.to, data.to]); if(rRows.length > 0) receiverName = rRows[0].username; }catch(e){} }
       const timeLabel = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
       let pushText = data.text || ''; if(data.image) pushText = '📷 Photo pampadu!'; if(data.voice) pushText = '🎤 Voice Message';
       sendPushToAll(senderName + " 💬", pushText + " • " + timeLabel);
@@ -99,14 +107,9 @@ if(receiverUser){
         else if(typeof data.reply_to === 'string'){ if(data.reply_to === '[object Object]') replyToObj = null; else if(data.reply_to.trim().startsWith('{')){ try{ replyToObj = JSON.parse(data.reply_to); }catch(e){ replyToObj = { from: 'User', text: data.reply_to }; } } else replyToObj = { from: 'User', text: data.reply_to }; }
         if(replyToObj) replyToStr = JSON.stringify(replyToObj);
       }
-     let fullMsg = {...data, sender: senderName, receiver: receiverName, from: senderName, to: receiverName, reply_to: replyToObj};
-// ✅ MUNDHU MSG PAMPU - TARUVATHA DB
-// ✅ Nee ke tirigi pampaku - vere vallaki matrame pampu!
-socket.broadcast.emit('receive-message', fullMsg);
-try{
-  const [result] = await db.query('INSERT INTO messages (sender, receiver, text, time, reply_to, image, voice) VALUES (?,?,?,?,?,?,?)', [senderName, receiverName, data.text || '', data.time || Date.now(), replyToStr, data.image || null, data.voice || null]);
-  fullMsg.id = result.insertId;
-}catch(dbErr){ console.log('DB Save Fail - Kani Msg Pampincha ✅:', dbErr.message); }
+      let fullMsg = {...data, sender: senderName, receiver: receiverName, from: senderName, to: receiverName, reply_to: replyToObj};
+      socket.broadcast.emit('receive-message', fullMsg);
+      try{ const [result] = await db.query('INSERT INTO messages (sender, receiver, text, time, reply_to, image, voice) VALUES (?,?,?,?,?,?,?)', [senderName, receiverName, data.text || '', data.time || Date.now(), replyToStr, data.image || null, data.voice || null]); fullMsg.id = result.insertId; }catch(dbErr){ console.log('DB Save Fail - Kani Msg Pampincha ✅:', dbErr.message); }
     }catch(e){ console.log('MSG SAVE ERROR:', e.message); }
   });
   function sendToUser(userId, event, payload){ let sid = userSockets[String(userId)]; if(sid && io.sockets.sockets.get(sid)){ io.to(sid).emit(event, payload); } else { io.emit(event, payload); } }
