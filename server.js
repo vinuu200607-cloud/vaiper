@@ -19,7 +19,7 @@ const storage = multer.diskStorage({ destination: 'uploads/', filename: (req, fi
 const upload = multer({ storage }); app.use('/uploads', express.static('uploads'));
 const server = http.createServer(app); const io = new Server(server, { maxHttpBufferSize: 1e8 });
 app.use(express.json({ limit: '50mb' })); app.use(express.urlencoded({ limit: '50mb', extended: true })); app.use(express.static(path.join(__dirname)));
-const db = mysql.createPool({ host: process.env.DB_HOST || 'mysql-3376badd-vaiper.g.aivencloud.com', port: process.env.DB_PORT || 20428, user: process.env.DB_USER || 'avnadmin', password: process.env.DB_PASS || '', database: process.env.DB_NAME || 'defaultdb', ssl: { rejectUnauthorized: false }, waitForConnections: true, connectionLimit: 10, queueLimit: 0 });
+const db = mysql.createPool({ host: process.env.DB_HOST || 'mysql-3376badd-vaiper.g.aivencloud.com', port: process.env.DB_PORT || 20428, user: process.env.DB_USER || 'avnadmin', password: process.env.DB_PASS || 'AVNS_4AE-oqpyrBC7nNcAbJv', database: process.env.DB_NAME || 'defaultdb', ssl: { rejectUnauthorized: false }, waitForConnections: true, connectionLimit: 10, queueLimit: 0 });
 
 async function ensureColumn(table, column, type){
   try{
