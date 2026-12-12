@@ -263,4 +263,72 @@ function urlBase64ToUint8Array(base64String) {
   const rawData = window.atob(base64);
   const outputArray = new Uint8Array(rawData.length);
   for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
-  return 
+  return outputArray;
+}
+if ('serviceWorker' in navigator && 'PushManager' in window) {
+  navigator.serviceWorker.register('/sw.js').then(async (reg) => {
+    try {
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array("BEMcDLrwniEg_hY0_xN1xs5iZzZmUMJ0_iZs2SiuYfWl7HeZ-lJPrGDqWDJhOJV8pZpAOmvVh1RnQ5h1Vqjf1tI")
+        });
+      }
+      await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub.toJSON()) });
+    } catch(e) { console.log("Push Error", e); }
+  });
+}
+</script>
+<div id="sideMenuBg" onclick="toggleMenu()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:2000;"></div>
+<div id="sideMenu" style="display:none;position:fixed;top:0;left:0;width:260px;height:100%;background:#1a0b2e;z-index:2001;padding:20px;box-shadow:5px 0 20px rgba(0,0,0,0.5);">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+    <img src="logo10.png.jpeg" style="width:45px;height:45px;border-radius:50%;object-fit:cover;">
+    <b style="font-size:20px;color:white;">Vaiper 💜</b>
+    <button onclick="toggleMenu()" style="margin-left:auto;background:white;border:none;padding:6px 12px;border-radius:50%;cursor:pointer;">✕</button>
+  </div>
+  <button onclick="showTab('home');toggleMenu()" style="width:100%;padding:13px;border:none;border-radius:12px;background:rgba(255,255,255,0.12);color:white;text-align:left;margin-bottom:10px;font-size:16px;cursor:pointer;">💬 Chat</button>
+  <button onclick="showTab('ai');toggleMenu()" style="width:100%;padding:13px;border:none;border-radius:12px;background:rgba(255,255,255,0.12);color:white;text-align:left;margin-bottom:10px;font-size:16px;cursor:pointer;">🤖 AI Tools</button>
+  <button onclick="showTab('profile');toggleMenu()" style="width:100%;padding:13px;border:none;border-radius:12px;background:rgba(255,255,255,0.12);color:white;text-align:left;margin-bottom:10px;font-size:16px;cursor:pointer;">👤 Profile</button>
+  <button onclick="installApp();toggleMenu()" style="width:100%;padding:13px;border:none;border-radius:12px;background:rgba(255,255,255,0.12);color:white;text-align:left;margin-bottom:10px;font-size:16px;cursor:pointer;">📱 Install App</button>
+  <button onclick="logout()" style="width:100%;padding:13px;border:none;border-radius:12px;background:#ff3b30;color:white;text-align:left;font-size:16px;cursor:pointer;font-weight:bold;">🚪 Logout</button>
+</div>
+<script>
+function toggleMenu(){
+  var m = document.getElementById('sideMenu');
+  var bg = document.getElementById('sideMenuBg');
+  if(m.style.display==='none' || m.style.display===''){
+    m.style.display='block'; bg.style.display='block';
+  } else {
+    m.style.display='none'; bg.style.display='none';
+  }
+}
+function toggleChatMenu(){
+  var m = document.getElementById('chatMenu');
+  if(!m) return;
+  if(m.style.display==='none' || m.style.display===''){
+    m.style.display='flex';
+  } else {
+    m.style.display='none';
+  }
+}
+function aiBioProfile(){ if(typeof aiBio==='function') aiBio(); else alert('AI Bio - Profile lo Bio Input lo rayi mawa!'); }
+function openChat(chatUser){
+  if(typeof openChatUser==='function' && chatUser){
+    let id = typeof chatUser==='object' ? (chatUser.id||chatUser.username) : chatUser;
+    openChatUser(id);
+  }
+}
+</script>
+<script>
+setTimeout(()=>{ document.getElementById('splash').style.display='none'; }, 2100);
+</script>
+<script>
+function openChatFull(){
+  let box = document.getElementById('chatBox');
+  if(document.fullscreenElement){ document.exitFullscreen(); }
+  else { if(box.requestFullscreen) box.requestFullscreen(); else if(box.webkitRequestFullscreen) box.webkitRequestFullscreen(); }
+}
+</script>
+</body>
+</html>
