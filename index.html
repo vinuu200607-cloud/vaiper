@@ -38,8 +38,8 @@ body { margin: 0 !important; padding-top: 52px !important; }
 .chatbox:fullscreen .chat-head{ background:#1a0b2e !important; }
 .chatbox:fullscreen .chat-input{ background:#1a1a1a !important; }
 .chatbox:fullscreen .chat-input input{ background:rgba(255,255,255,0.12) !important; color:white !important; }
-#msgText{ color:white !important; background:transparent !important; width:100% !important; opacity:1 !important; }
-#msgText::placeholder{ color:#aaaaaa !important; opacity:1 !important; }
+#msgInput, #msgText{ color:white !important; background:transparent !important; width:100% !important; opacity:1 !important; }
+#msgInput::placeholder, #msgText::placeholder{ color:#aaaaaa !important; opacity:1 !important; }
 .chat-input{ background:#1a1a1a !important; display:flex !important; }
 .chat-box{ width:100% !important; max-width:100% !important; padding:10px !important; }
 .chat-tools{ display:flex !important; gap:6px !important; padding:6px 10px !important; }
@@ -55,31 +55,19 @@ body { margin: 0 !important; padding-top: 52px !important; }
   #msgInput, .msg-input input{ font-size:15px !important; padding:10px !important; }
   #messages{ min-height:55vh !important; }
 }
-/* ✅ FINAL HEADER - Nee Pattern */
-#chatHeader{
-  display:flex !important;
-  flex-direction:column !important;
-  gap:10px !important;
-  padding:12px !important;
-  align-items:stretch !important;
-}
+#chatHeader{ display:flex !important; flex-direction:column !important; gap:10px !important; padding:12px !important; align-items:stretch !important; }
 #chatAvatar{ width:46px !important; height:46px !important; border-radius:50% !important; object-fit:cover !important; flex-shrink:0 !important; }
 #chatName{ font-size:17px !important; font-weight:700 !important; color:#fff !important; display:block !important; }
 #chatStatus{ font-size:12px !important; color:#aaa !important; display:block !important; }
 #chatLastSeen{ font-size:11px !important; color:#888 !important; }
+.prof-img{ width:110px !important; height:110px !important; border-radius:50% !important; object-fit:cover !important; border:3px solid #a855f7 !important; }
 </style>
 </head>
 <body>
-  <div id="splash">
-  <img src="logo10.png.jpeg">
-  <h1>Vaiper 💜</h1>
-</div>
-  <div class="vaiper-notify" id="vaiperNotify" style="display:none;">
+<div id="splash"><img src="logo10.png.jpeg"><h1>Vaiper 💜</h1></div>
+<div class="vaiper-notify" id="vaiperNotify" style="display:none;">
   <img id="vaiperPic" src="logo10.png.jpeg" />
-  <div>
-    <b id="vaiperName">VAIPER</b><br/>
-    <span id="vaiperMsg"></span>
-  </div>
+  <div><b id="vaiperName">VAIPER</b><br/><span id="vaiperMsg"></span></div>
   <button onclick="document.getElementById('vaiperNotify').style.display='none'">Reply</button>
 </div>
 <div class="bg-bubbles"><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -99,15 +87,12 @@ body { margin: 0 !important; padding-top: 52px !important; }
     <p class="switch"><a href="#" onclick="showSignupMode();return false">Signup</a> • <a href="#" onclick="showLoginMode();return false">Login</a></p>
     <p id="authMsg"></p>
     <div class="ai-badge">🌍 Real Multi-Device Chat • Made by Vinu 💜</div>
-  </div> 
+  </div>
 </div>
 <div id="main" style="display:none">
   <div class="topbar glass-3d">
     <button class="hamburger" onclick="toggleMenu()">☰</button>
-    <div class="topbar-left">
-      <img src="logo10.png.jpeg" class="top-logo" onclick="logoClick()">
-      <b onclick="logoClick()">Vaiper 💜</b>
-    </div>
+    <div class="topbar-left"><img src="logo10.png.jpeg" class="top-logo" onclick="logoClick()"><b onclick="logoClick()">Vaiper 💜</b></div>
     <div class="topbar-right">
       <button onclick="showTab('home')">💬 Chat</button>
       <button onclick="showTab('ai')">🤖 AI</button>
@@ -130,6 +115,7 @@ body { margin: 0 !important; padding-top: 52px !important; }
         <input id="postText" placeholder="Status pettu... ✨">
         <div style="display:flex;gap:8px"><button class="btn-3d" style="flex:1" onclick="createPost()">Post 🚀</button><button class="btn-ai" style="flex:1" onclick="aiStatus()">🤖 AI Status</button></div>
       </div>
+      <div id="postList"></div>
       <div id="posts"></div>
     </div>
     <div class="chatbox card-3d-small" id="chatBox">
@@ -140,7 +126,6 @@ body { margin: 0 !important; padding-top: 52px !important; }
         <button class="btn-ai" onclick="openAIChat()">🤖 AI tho Matladu</button>
       </div>
       <div id="chatActive" style="display:none">
-        <!-- ✅ FIXED HEADER - Nee Pattern -->
         <div class="chat-head" id="chatHeader">
           <div style="display:flex;align-items:center;gap:10px;width:100%;">
             <img id="chatAvatar" class="ava-img" src="logo10.png.jpeg">
@@ -170,14 +155,7 @@ body { margin: 0 !important; padding-top: 52px !important; }
           <button onclick="deleteSelectedMsgs()" style="padding:6px 10px;border-radius:20px;border:none;background:red;color:white;cursor:pointer;font-weight:bold;font-size:12px">🗑️ Delete Selected</button>
         </div>
         <select id="disappearSelect" onchange="setDisappear(this.value)" style="padding:5px;border-radius:10px;border:none;font-size:12px;">
-          <option value="0">⏰ Disappear: OFF</option>
-          <option value="1">1 Day</option>
-          <option value="2">2 Days</option>
-          <option value="3">3 Days</option>
-          <option value="4">4 Days</option>
-          <option value="5">5 Days</option>
-          <option value="6">6 Days</option>
-          <option value="7">7 Days</option>
+          <option value="0">⏰ Disappear: OFF</option><option value="1">1 Day</option><option value="2">2 Days</option><option value="3">3 Days</option><option value="4">4 Days</option><option value="5">5 Days</option><option value="6">6 Days</option><option value="7">7 Days</option>
        </select>
         <div id="messages" class="msgs"></div>
         <p style="font-size:12px; text-align:right; color:#aaa; padding:2px 10px; margin:0;">Sent</p>
@@ -193,11 +171,11 @@ body { margin: 0 !important; padding-top: 52px !important; }
           <button class="btn-ai-small" onclick="sendCamera()">📷 Camera</button>
         </div>
         <div id="replyPreview" style="display:none; background:#2a2a2a; padding:8px 10px; border-left:3px solid #a855f7; margin:0 10px; border-radius:8px; color:white; font-size:13px;">
-          <span id="replyPreviewText"></span>
+          <span id="replyPreviewText"></span><span id="replyBar" style="display:none"></span>
           <span onclick="cancelReply()" style="float:right; cursor:pointer;">✕</span>
         </div>
         <div class="chat-input">
-          <input id="msgText" placeholder="Message... 💬" onkeydown="if(event.key==='Enter')sendMsg()" oninput="showTyping()">
+          <input id="msgInput" placeholder="Message... 💬" onkeydown="if(event.key==='Enter')sendMsg()" oninput="showTyping()">
           <button onclick="sendMsg()">➤</button>
         </div>
       </div>
@@ -215,15 +193,18 @@ body { margin: 0 !important; padding-top: 52px !important; }
     </div>
     <button class="btn-3d" style="max-width:300px;margin-top:20px" onclick="showTab('home')">Chat ki vellu 💬</button>
   </div>
+  <!-- ===== PROFILE - FIXED IDS ===== -->
   <div id="tab-profile" class="page" style="display:none">
     <div class="profile-card card-3d">
-      <img id="myPic" class="prof-img" src="logo10.png.jpeg">
-  <input type="file" id="picInput" accept="image/*">
-  <button onclick="uploadPic()">Upload Photo</button>
-  <h2 id="profName"></h2>
+      <img id="profPic" class="prof-img" src="logo10.png.jpeg">
+      <img id="myPic" src="logo10.png.jpeg" style="display:none">
+      <img id="myProfilePic" src="logo10.png.jpeg" style="display:none">
+      <input type="file" id="picInput" accept="image/*" onchange="previewProfilePic(this)">
+      <button class="btn-3d" onclick="saveProfile()">Save Profile 💜</button>
+      <h2 id="profName"></h2>
       <p id="profBio">Vaiper Vibe ♥️</p>
       <input id="bioInput" placeholder="Bio marchu...">
-      <div style="display:flex;gap:8px;justify-content:center"><button class="btn-3d" style="width:40%" onclick="saveBio()">Save Bio</button><button class="btn-ai" style="width:40%" onclick="aiBioProfile()">🤖 AI Bio</button></div>
+      <div style="display:flex;gap:8px;justify-content:center"><button class="btn-3d" style="width:40%" onclick="saveProfile()">Save Bio</button><button class="btn-ai" style="width:40%" onclick="aiBioProfile()">🤖 AI Bio</button></div>
       <h3><span id="profFollowers">0</span> Followers • <span id="profFollowing">0</span> Following • <span id="profPosts">0</span> Posts</h3>
       <button class="btn-3d-white" onclick="installApp()">📱 Install Vaiper</button>
     </div>
@@ -257,78 +238,5 @@ body { margin: 0 !important; padding-top: 52px !important; }
   <button onclick="closeDeleteSheet()" style="width:100%;padding:14px;border:none;background:#f0f0f0;border-radius:10px;margin-top:12px;font-size:16px;cursor:pointer;">Cancel</button>
 </div>
 <script>
-function urlBase64ToUint8Array(base64String) {
-  const padding = '='.repeat((4 - base64String.length % 4) % 4);
-  const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
-  return outputArray;
-}
-if ('serviceWorker' in navigator && 'PushManager' in window) {
-  navigator.serviceWorker.register('/sw.js').then(async (reg) => {
-    try {
-      let sub = await reg.pushManager.getSubscription();
-      if (!sub) {
-        sub = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array("BEMcDLrwniEg_hY0_xN1xs5iZzZmUMJ0_iZs2SiuYfWl7HeZ-lJPrGDqWDJhOJV8pZpAOmvVh1RnQ5h1Vqjf1tI")
-        });
-      }
-      await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub.toJSON()) });
-    } catch(e) { console.log("Push Error", e); }
-  });
-}
-</script>
-<div id="sideMenuBg" onclick="toggleMenu()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:2000;"></div>
-<div id="sideMenu" style="display:none;position:fixed;top:0;left:0;width:260px;height:100%;background:#1a0b2e;z-index:2001;padding:20px;box-shadow:5px 0 20px rgba(0,0,0,0.5);">
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
-    <img src="logo10.png.jpeg" style="width:45px;height:45px;border-radius:50%;object-fit:cover;">
-    <b style="font-size:20px;color:white;">Vaiper 💜</b>
-    <button onclick="toggleMenu()" style="margin-left:auto;background:white;border:none;padding:6px 12px;border-radius:50%;cursor:pointer;">✕</button>
-  </div>
-  <button onclick="showTab('home');toggleMenu()" style="width:100%;padding:13px;border:none;border-radius:12px;background:rgba(255,255,255,0.12);color:white;text-align:left;margin-bottom:10px;font-size:16px;cursor:pointer;">💬 Chat</button>
-  <button onclick="showTab('ai');toggleMenu()" style="width:100%;padding:13px;border:none;border-radius:12px;background:rgba(255,255,255,0.12);color:white;text-align:left;margin-bottom:10px;font-size:16px;cursor:pointer;">🤖 AI Tools</button>
-  <button onclick="showTab('profile');toggleMenu()" style="width:100%;padding:13px;border:none;border-radius:12px;background:rgba(255,255,255,0.12);color:white;text-align:left;margin-bottom:10px;font-size:16px;cursor:pointer;">👤 Profile</button>
-  <button onclick="installApp();toggleMenu()" style="width:100%;padding:13px;border:none;border-radius:12px;background:rgba(255,255,255,0.12);color:white;text-align:left;margin-bottom:10px;font-size:16px;cursor:pointer;">📱 Install App</button>
-  <button onclick="logout()" style="width:100%;padding:13px;border:none;border-radius:12px;background:#ff3b30;color:white;text-align:left;font-size:16px;cursor:pointer;font-weight:bold;">🚪 Logout</button>
-</div>
-<script>
-function toggleMenu(){
-  var m = document.getElementById('sideMenu');
-  var bg = document.getElementById('sideMenuBg');
-  if(m.style.display==='none' || m.style.display===''){
-    m.style.display='block'; bg.style.display='block';
-  } else {
-    m.style.display='none'; bg.style.display='none';
-  }
-}
-function toggleChatMenu(){
-  var m = document.getElementById('chatMenu');
-  if(!m) return;
-  if(m.style.display==='none' || m.style.display===''){
-    m.style.display='flex';
-  } else {
-    m.style.display='none';
-  }
-}
-function aiBioProfile(){ if(typeof aiBio==='function') aiBio(); else alert('AI Bio - Profile lo Bio Input lo rayi mawa!'); }
-function openChat(chatUser){
-  if(typeof openChatUser==='function' && chatUser){
-    let id = typeof chatUser==='object' ? (chatUser.id||chatUser.username) : chatUser;
-    openChatUser(id);
-  }
-}
-</script>
-<script>
-setTimeout(()=>{ document.getElementById('splash').style.display='none'; }, 2100);
-</script>
-<script>
-function openChatFull(){
-  let box = document.getElementById('chatBox');
-  if(document.fullscreenElement){ document.exitFullscreen(); }
-  else { if(box.requestFullscreen) box.requestFullscreen(); else if(box.webkitRequestFullscreen) box.webkitRequestFullscreen(); }
-}
-</script>
-</body>
-</html>
+// Splash hide + ID bridge
+setTimeout(()=>{ let s=document.get
