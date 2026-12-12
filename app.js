@@ -170,3 +170,4 @@ function loadMsgs(){
     let isSel = selectedMsgs.has(String(m.time));
     let checkBox = selectMode ? `<input type="checkbox" ${isSel?'checked':''} onclick="event.stopPropagation(); toggleSelectMsg('${m.time}')" style="width:20px;height:20px;accent-color:#EC4899;cursor:pointer">` : '';
     let mine = isMine(m); let timeStr = ''; let nt = Number(m.time); if(nt && !isNaN(nt)) timeStr = new Date(nt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); else time
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
