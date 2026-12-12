@@ -214,6 +214,12 @@ body { margin: 0 !important; padding-top: 52px !important; }
   </div>
 </div>
 <script src="/socket.io/socket.io.js"></script>
+ <script>
+  // Socket fail aina kuda app aagadhu - FINAL FIX
+  if(typeof io === 'undefined'){
+    window.io = function(){ return { on:function(){}, emit:function(){}, }; };
+    console.log('socket.io ledu - offline mode lo run avthundhi');
+  }
 <script src="app.js"></script>
 <div id="profilePopup" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:999;justify-content:center;align-items:center;">
   <div style="background:white;width:300px;border-radius:20px;padding:20px;text-align:center;">
