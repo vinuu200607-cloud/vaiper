@@ -123,5 +123,11 @@ try{
 });
 app.get('/', (req,res) => { res.sendFile(path.join(__dirname,'index.html')); });
 app.post('/upload-pic', upload.single('photo'), async (req, res) => { try{ if(!req.file) return res.json({success:false, msg:'File ledu'}); const { username } = req.body; const picPath = '/uploads/' + req.file.filename; await db.query('UPDATE users SET profile_pic = ? WHERE username = ?', [picPath, username]); res.json({ success: true, pic: picPath }); }catch(e){ res.json({success:false, msg:e.message}); } });
+// PHOTO + BIO - RENDU - MYSQL LO SAVE
+app.post('/saveProfile', (req,res)=>{
+  let { username, bio, profile_pic } = req.body;
+  db.query('UPDATE users SET bio=?, profile_pic=? WHERE username=?',
+  [bio, profile_pic, username], ()=> res.send('ok'));
+});
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log('Vaiper Running 💜 Port:'+PORT+' | MySQL Connected ✅'));
