@@ -1,5 +1,4 @@
-
-// ===== VAIPER SERVER.JS - FULL + SEEN FIX =====
+// ===== VAIPER SERVER.JS - FULL + SEEN FIX + PROFILE FIX =====
 const webpush = require('web-push');
 webpush.setVapidDetails('mailto:vinu@vaiper.com', process.env.VAPID_PUBLIC || 'BEMcDLrwniEg_hY0_xN1xs5iZzZmUMJ0_iZs2SiuYfWl7HeZ-lJPrGDqWDJhOJV8pZpAOmvVh1RnQ5h1Vqjf1tI', process.env.VAPID_PRIVATE || '5xDs_hbRHe7A1ktk7QApzUCki9aqBnzGokoOsOAIIRc');
 // ✅ SUBS FIX - Ikkada Pettali!
@@ -38,10 +37,15 @@ async function ensureColumn(table, column, type){
   await ensureColumn('messages', 'image', 'LONGTEXT');
   await ensureColumn('messages', 'voice', 'LONGTEXT');
   await ensureColumn('messages', 'reply_to', 'LONGTEXT');
+  await ensureColumn('users', 'bio', 'TEXT');
+  await ensureColumn('users', 'profile_pic', 'LONGTEXT');
+  await ensureColumn('users', 'about', 'TEXT');
+  // ✅ PROFILE PIC NI LONGTEXT GA MARCHU - BASE64 KI
+  try{ await db.query(`ALTER TABLE users MODIFY profile_pic LONGTEXT`); }catch(e){}
+  try{ await db.query(`ALTER TABLE users MODIFY bio TEXT`); }catch(e){}
   console.log('DB Ready ✅');
 })();
 app.post('/api/subscribe', (req, res) => { let subData = req.body; if (req.body && req.body.sub) subData = req.body.sub; if(!subData || !subData.endpoint) return res.json({ok:false, msg:'endpoint ledu'}); const exists = subs.find(s => s.endpoint === subData.endpoint); if(!exists) subs.push(subData); res.json({ ok: true }); });
-function sendPushToAll(title, body) { subs = subs.filter(s => s && s.endpoint); subs.forEach(s => { webpush.sendNotification(s, JSON.stringify({ title, body })).catch(e => { if(e.statusCode === 410 || e.statusCode === 404) subs = subs.filter(x => x.endpoint !== s.endpoint); }); }); }
 app.post('/api/signup', async (req, res) => { const { name, username, password } = req.body; try{ const [rows] = await db.query('SELECT * FROM users WHERE username=?', [username]); if(rows.length>0) return res.json({ok:false, msg:'Username already undhi!'}); const id = Date.now(); await db.query('INSERT INTO users (id, name, username, password) VALUES (?,?,?,?)', [id, name, username, password]); res.json({ok:true, user:{id, name, username, password}}); }catch(e){ res.json({ok:false, msg: e.message}); } });
 app.post('/api/login', async (req, res) => { const { username, password } = req.body; const [rows] = await db.query('SELECT * FROM users WHERE username=? AND password=?', [username, password]); if(rows.length===0) return res.json({ok:false, msg:'Wrong! Username / Password thappu!'}); res.json({ok:true, user: rows[0]}); });
 app.get('/api/users', async (req,res) => { const [rows] = await db.query('SELECT id,name,username,profile_pic FROM users'); res.json(rows); });
@@ -123,11 +127,29 @@ try{
 });
 app.get('/', (req,res) => { res.sendFile(path.join(__dirname,'index.html')); });
 app.post('/upload-pic', upload.single('photo'), async (req, res) => { try{ if(!req.file) return res.json({success:false, msg:'File ledu'}); const { username } = req.body; const picPath = '/uploads/' + req.file.filename; await db.query('UPDATE users SET profile_pic = ? WHERE username = ?', [picPath, username]); res.json({ success: true, pic: picPath }); }catch(e){ res.json({success:false, msg:e.message}); } });
-// PHOTO + BIO - RENDU - MYSQL LO SAVE
-app.post('/saveProfile', (req,res)=>{
-  let { username, bio, profile_pic } = req.body;
-  db.query('UPDATE users SET bio=?, profile_pic=? WHERE username=?',
-  [bio, profile_pic, username], ()=> res.send('ok'));
+// ✅ PHOTO + BIO - MYSQL LO SAVE - FIXED - PROMISE VERSION
+app.post('/saveProfile', async (req,res)=>{
+  try{
+    let { username, bio, profile_pic } = req.body;
+    if(!username) return res.json({success:false, msg:'username ledu'});
+    // Bio matrame vachina, pic matrame vachina - renditini vidiga save chey
+    if(bio !== undefined && profile_pic !== undefined){
+      await db.query('UPDATE users SET bio=?, profile_pic=? WHERE username=?', [bio, profile_pic, username]);
+    } else if(bio !== undefined){
+      await db.query('UPDATE users SET bio=? WHERE username=?', [bio, username]);
+    } else if(profile_pic !== undefined){
+      await db.query('UPDATE users SET profile_pic=? WHERE username=?', [profile_pic, username]);
+    }
+    res.json({success:true});
+  }catch(e){ console.log('saveProfile Fail:', e.message); res.json({success:false, msg:e.message}); }
+});
+// ✅ PROFILE GET - Refresh chesina malli ravali
+app.get('/api/profile/:username', async (req,res)=>{
+  try{
+    const [rows] = await db.query('SELECT id, name, username, bio, profile_pic, about FROM users WHERE username=?', [req.params.username]);
+    if(rows.length===0) return res.json({ok:false});
+    res.json({ok:true, user: rows[0]});
+  }catch(e){ res.json({ok:false, msg:e.message}); }
 });
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log('Vaiper Running 💜 Port:'+PORT+' | MySQL Connected ✅'));
