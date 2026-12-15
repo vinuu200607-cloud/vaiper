@@ -1,4 +1,4 @@
-// ===== VAIPER SERVER.JS - FULL + SEEN FIX + PROFILE FIX =====
+// ===== VAIPER SERVER.JS - FULL + SEEN FIX + PROFILE FIX + IST TIME FIX + VAIPER TITLE FIX =====
 const webpush = require('web-push');
 webpush.setVapidDetails('mailto:vinu@vaiper.com', process.env.VAPID_PUBLIC || 'BEMcDLrwniEg_hY0_xN1xs5iZzZmUMJ0_iZs2SiuYfWl7HeZ-lJPrGDqWDJhOJV8pZpAOmvVh1RnQ5h1Vqjf1tI', process.env.VAPID_PRIVATE || '5xDs_hbRHe7A1ktk7QApzUCki9aqBnzGokoOsOAIIRc');
 // ✅ SUBS FIX - Ikkada Pettali!
@@ -95,9 +95,11 @@ if(receiverUser){
     if(rRows.length > 0) receiverName = rRows[0].username;
   }catch(e){}
 }
-      const timeLabel = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+      // ✅ IST TIME FIX - Render UTC kadu, Asia/Kolkata IST
+      const timeLabel = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
       let pushText = data.text || ''; if(data.image) pushText = '📷 Photo pampadu!'; if(data.voice) pushText = '🎤 Voice Message';
-      sendPushToAll(senderName + " 💬", pushText + " • " + timeLabel);
+      // ✅ TITLE FIX - Title lo Vaiper, Body lo sender name - appudu vaiper-ceek.onrender.com raadu, Vaiper ani vasthundhi
+      sendPushToAll('Vaiper 💜', senderName + " 💬\n" + pushText + " • " + timeLabel);
       let replyToObj = null; let replyToStr = null;
       if(data.reply_to){
         if(typeof data.reply_to === 'object'){ let t = data.reply_to.text || data.reply_to.message || ''; if(typeof t === 'object' && t !== null) t = t.text || t.message || ''; replyToObj = { from: data.reply_to.from || data.reply_to.sender || data.reply_to.fromName || senderName, text: String(t) }; }
