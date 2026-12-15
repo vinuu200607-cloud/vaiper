@@ -72,6 +72,16 @@ body { margin: 0 !important; padding-top: 52px !important; }
 /* ✅ CROP BOX */
 #cropBox img{ max-width:100% !important; }
 .cropper-container{ max-height:65vh !important; }
+
+.hamburger{
+  pointer-events: auto !important;
+  z-index: 3000 !important;
+  position: relative !important;
+}
+#sideMenu{
+  pointer-events: auto !important;
+}
+ 
 </style>
 </head>
 <body>
@@ -108,7 +118,7 @@ body { margin: 0 !important; padding-top: 52px !important; }
 </div>
 <div id="main" style="display:none">
   <div class="topbar glass-3d">
-    <button class="hamburger" onclick="toggleMenu()">☰</button>
+    <button class="hamburger" onclick="var m=document.getElementById('sideMenu');var b=document.getElementById('sideMenuBg');if(m.style.display==='block'){m.style.display='none';b.style.display='none';}else{m.style.display='block';b.style.display='block';}">☰</button>
     <div class="topbar-left">
       <img src="logo10.png.jpeg" class="top-logo" onclick="logoClick()">
       <b onclick="logoClick()">Vaiper 💜</b>
