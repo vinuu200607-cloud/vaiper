@@ -222,7 +222,17 @@ async function createPost(){ const text=document.getElementById('postText').valu
 async function loadPosts(){ try{ const r=await fetch('/api/posts'); posts=await r.json(); }catch(e){} const html=posts.map(p=>`<div class="post"><b>${p.name}</b> <small>@${p.username}</small><p>${p.text}</p><button onclick="likePost('${p.id}',this)">❤️ ${p.likes} Like</button><button onclick="openChatUser('${p.user_id}')">💬 Chat</button></div>`).join('')||'<p>Post ledu! Mundhu Post pettu!</p>'; document.getElementById('posts').innerHTML=html; document.getElementById('myPosts').innerHTML=posts.filter(p=>String(p.user_id)===String(currentUser.id)).map(p=>`<div class="post"><p>${p.text}</p></div>`).join(''); }
 function likePost(id,btn){ const p=posts.find(x=>String(x.id)===String(id)); if(!p) return; p.likes++; btn.innerText='❤️ '+p.likes+' Liked!'; }
 function loadProfile(){ document.getElementById('profFollowers').innerText=follows.filter(f=>String(f.to)===String(currentUser.id)).length; document.getElementById('profFollowing').innerText=follows.filter(f=>String(f.from)===String(currentUser.id)).length; document.getElementById('profPosts').innerText=posts.filter(p=>String(p.user_id)===String(currentUser.id)).length; }
-function saveBio(){ const b=document.getElementById('bioInput').value; if(!b) return alert('Bio rayu!'); currentUser.bio=b; localStorage.setItem('vaiper_user',JSON.stringify(currentUser)); document.getElementById('profBio').innerText=b; alert('Bio Saved! ✅'); }
+async function saveProfileToDB(){
+  let bio = document.getElementById('bioInput').value || document.getElementById('profBio').innerText;
+  let pic = document.getElementById('myPic').src;
+  await fetch('/saveProfile', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ username: myUser, bio: bio, profile_pic: pic })
+  });
+  alert('MySQL lo Save Ayindhi Buji! 💜');
+}
+function saveBio(){ saveProfileToDB(); }
 function getAIReply(q){ q=q.toLowerCase(); if(q.includes('hi')||q.includes('hello')||q.includes('hey')) return 'Hi '+currentUser.name+'! 👋 Ela unnav? Nenu Vaiper AI! Joke kavala? Love advice? Cheppu! 💜'; if(q.includes('joke')) return '😂 Teacher: Homework enduku cheyaledhu? Student: Vaiper lo chat chesthunna Sir! 😂'; if(q.includes('love')||q.includes('crush')) return '❤️ Love Advice: Crush ki direct cheppaku! Mundhu Friend avvu, Care chupinchu!'; if(q.includes('sad')||q.includes('tension')) return 'Tension vaddu mawa! 💪 Song vinu, Friend tho matladu! Nenu unnanu! ✨'; if(q.includes('ela unnav')) return 'Nenu super mawa! 🔥 Nuvve cheppu - Nee day ela undhi? 💜'; if(q.includes('bye')) return 'Bye mawa! 👋 Malli ra! Vaiper lo wait chesthu untanu! 💜'; return 'Ardham ayindhi mawa! 🤖 "'+q+'" - Inka clear ga cheppu - Joke? Love? Status? 💜'; }
 function askAI(){ const q=document.getElementById('aiQuestion').value.trim(); if(!q) return alert('Question rayu!'); document.getElementById('aiAnswer').innerText='🤖 Thinking...'; setTimeout(()=>{ document.getElementById('aiAnswer').innerText='🤖 '+getAIReply(q); },700); }
 function aiReply(){ if(!selectedUser) return alert('Mundhu chat select chey!'); const replies=['Ha mawa! Nijamga? 😍','Super mawa! 🔥','Avuna? Nenu kuda ade anukunna! 😂','💜💜 Love you mawa!','Sare mawa, tarvatha matladudham! ✨']; document.getElementById('aiReplies').innerHTML=replies.map(r=>`<button style="padding:8px 12px;border-radius:20px;border:1px solid #0EA5E9;background:#E0F2FE;cursor:pointer;font-size:13px" onclick="useReply('${r}')">${r}</button>`).join(''); }
@@ -242,7 +252,15 @@ function aiStory(){ const s=['📖 Oka roju Vinu Vaiper create chesadu... Andaru
 function logoClick(){ alert('Vaiper 💜 REAL - Made by Vinu!'); if(currentUser) showTab('home'); }
 function installApp(){ alert('Install Vaiper: Browser menu -> Add to Home Screen 📱'); }
 if(currentUser){ socket.emit('user-login', currentUser); showApp(); }
-async function uploadPic(){ const file = document.getElementById('picInput').files[0]; if(!file) return alert('Photo select chey mawa!'); const form = new FormData(); form.append('photo', file); form.append('username', currentUser.username); const res = await fetch('/upload-pic', { method: 'POST', body: form }); const data = await res.json(); if(data.success){ document.getElementById('myPic').src = data.pic; alert('Photo Upload ayyindhi mawa! 📸'); } }
+function uploadPic(){
+  let f = document.getElementById('picInput').files[0];
+  let r = new FileReader();
+  r.onload = async function(e){
+    document.getElementById('myPic').src = e.target.result;
+    await saveProfileToDB();
+  };
+  r.readAsDataURL(f);
+}
 let pendingDeleteId = null; let selectMode = false; let selectedMsgs = new Set();
 function toggleSelectMode(){ selectMode = !selectMode; selectedMsgs.clear(); let btn = document.getElementById('selectBtn'); if(btn) btn.innerText = selectMode ? 'Cancel ❌' : 'Select ✅'; let bar = document.getElementById('selectBar'); if(bar) bar.style.display = selectMode ? 'flex' : 'none'; loadMsgs(); }
 function toggleSelectMsg(time, el){ time = String(time); if(selectedMsgs.has(time)) selectedMsgs.delete(time); else selectedMsgs.add(time); loadMsgs(); updateSelectCount(); }
