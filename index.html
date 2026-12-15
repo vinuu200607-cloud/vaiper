@@ -16,18 +16,22 @@
   width: 100% !important; z-index: 1000 !important; height: 52px !important; min-height: 52px !important;
   margin: 0 !important; padding: 0 12px !important; display: flex !important; align-items: center !important;
   justify-content: space-between !important; gap: 12px !important;
-  background: linear-gradient(90deg, #8B5CF6, #EC4899) !important; box-shadow: 0 2px 10px rgba(0,0,0,0.2) !important; overflow: hidden !important;
+  background: linear-gradient(90deg, #8B5CF6, #EC4899) !important; box-shadow: 0 2px 10px rgba(0,0,0,0.2) !important; overflow: visible !important;
 }
 .topbar-left{ display:flex !important; align-items:center !important; gap:8px !important; flex-shrink:0 !important; }
 .topbar-right{ display:flex !important; align-items:center !important; gap:8px !important; margin-left:auto !important; flex-shrink:0 !important; }
 .hamburger{ display:none !important; }
-.topbar button { transition: all 0.2s ease !important; cursor: pointer !important; }
+.topbar button { transition: all 0.2s ease !important; cursor: pointer !important; touch-action: manipulation !important; }
 .topbar button:hover { background: rgb(85, 2, 78) !important; color: #8B5CF6 !important; transform: scale(1.08) !important; box-shadow: 0 3px 10px rgba(0,0,0,0.3) !important; }
 .topbar button:active { transform: scale(0.92) !important; background: #FFD700 !important; color: black !important; }
 body { margin: 0 !important; padding-top: 52px !important; }
+html, body{ overflow-y: auto !important; overflow-x: hidden !important; height: auto !important; }
+#splash{ pointer-events: none !important; }
+#main{ overflow-y: auto !important; height: auto !important; min-height: 100vh !important; }
+.layout, .feed{ overflow: visible !important; height: auto !important; }
 @media (max-width:900px){
   .topbar{ justify-content:flex-start !important; gap:10px !important; }
-  .hamburger{ display:block !important; font-size:22px !important; padding:6px 11px !important; background:white !important; color:black !important; border:none !important; border-radius:10px !important; }
+  .hamburger{ display:block !important; font-size:22px !important; padding:10px 14px !important; min-width:44px !important; min-height:44px !important; background:white !important; color:black !important; border:none !important; border-radius:10px !important; pointer-events:auto !important; z-index:3000 !important; position:relative !important; touch-action:manipulation !important; }
   .topbar-right{ margin-left:auto !important; }
   .topbar-right button:not(.logout-btn), .topbar-right #myName{ display:none !important; }
   .logout-btn{ margin-left:auto !important; }
@@ -55,9 +59,8 @@ body { margin: 0 !important; padding-top: 52px !important; }
   .chat-box{ width:100% !important; padding:8px !important; }
   .msg{ max-width:85% !important; font-size:14px !important; }
   #msgInput, .msg-input input{ font-size:15px !important; padding:10px !important; }
-  #messages{ min-height:55vh !important; }
+  #messages{ min-height:55vh !important; max-height:55vh !important; }
 }
-/* ✅ FINAL HEADER - Nee Pattern */
 #chatHeader{
   display:flex !important;
   flex-direction:column !important;
@@ -69,19 +72,10 @@ body { margin: 0 !important; padding-top: 52px !important; }
 #chatName{ font-size:17px !important; font-weight:700 !important; color:#fff !important; display:block !important; }
 #chatStatus{ font-size:12px !important; color:#aaa !important; display:block !important; }
 #chatLastSeen{ font-size:11px !important; color:#888 !important; }
-/* ✅ CROP BOX */
 #cropBox img{ max-width:100% !important; }
 .cropper-container{ max-height:65vh !important; }
-
-.hamburger{
-  pointer-events: auto !important;
-  z-index: 3000 !important;
-  position: relative !important;
-}
-#sideMenu{
-  pointer-events: auto !important;
-}
- 
+#sideMenu{ pointer-events: auto !important; }
+#sideMenu button{ pointer-events:auto !important; touch-action:manipulation !important; }
 </style>
 </head>
 <body>
@@ -118,7 +112,7 @@ body { margin: 0 !important; padding-top: 52px !important; }
 </div>
 <div id="main" style="display:none">
   <div class="topbar glass-3d">
-    <button class="hamburger" onclick="var m=document.getElementById('sideMenu');var b=document.getElementById('sideMenuBg');if(m.style.display==='block'){m.style.display='none';b.style.display='none';}else{m.style.display='block';b.style.display='block';}">☰</button>
+    <button class="hamburger" type="button" onclick="toggleMenu();return false;" ontouchstart="toggleMenu();return false;">☰</button>
     <div class="topbar-left">
       <img src="logo10.png.jpeg" class="top-logo" onclick="logoClick()">
       <b onclick="logoClick()">Vaiper 💜</b>
@@ -270,5 +264,86 @@ body { margin: 0 !important; padding-top: 52px !important; }
   <button onclick="doDeleteForEveryone()" style="width:100%;padding:14px;border:none;background:none;text-align:left;font-size:16px;color:#00a884;cursor:pointer;">🗑️ Delete for everyone</button>
   <button onclick="closeDeleteSheet()" style="width:100%;padding:14px;border:none;background:#f0f0f0;border-radius:10px;margin-top:12px;font-size:16px;cursor:pointer;">Cancel</button>
 </div>
-<!-- ✅ CROP BOX - KOTTHA -->
-<div id="cropBox" style="display:none;position:fixed;inset:0;background:rg
+<div id="cropBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:99999;text-align:center;padding:15px;box-sizing:border-box;">
+  <h3 style="color:white;margin:10px 0;">Photo ni Crop Chey Buji ✂️</h3>
+  <div style="max-height:65vh;overflow:hidden;"><img id="cropImg" style="max-width:100%;max-height:65vh;"></div>
+  <br>
+  <button onclick="doCrop()" style="background:#22c55e;color:white;border:none;padding:13px 25px;border-radius:12px;font-size:16px;cursor:pointer;">✅ Crop & Save</button>
+  <button onclick="closeCrop()" style="background:red;color:white;border:none;padding:13px 25px;border-radius:12px;font-size:16px;cursor:pointer;margin-left:8px;">❌ Cancel</button>
+  <p style="color:#aaa;font-size:12px;margin-top:10px;">Pinch to Zoom • Drag to Move</p>
+</div>
+<script>
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+  return outputArray;
+}
+if ('serviceWorker' in navigator && 'PushManager' in window) {
+  navigator.serviceWorker.register('/sw.js').then(async (reg) => {
+    try {
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array("BEMcDLrwniEg_hY0_xN1xs5iZzZmUMJ0_iZs2SiuYfWl7HeZ-lJPrGDqWDJhOJV8pZpAOmvVh1RnQ5h1Vqjf1tI")
+        });
+      }
+      await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub.toJSON()) });
+    } catch(e) { console.log("Push Error", e); }
+  });
+}
+</script>
+<div id="sideMenuBg" onclick="toggleMenu()" ontouchstart="toggleMenu()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:2000;"></div>
+<div id="sideMenu" style="display:none;position:fixed;top:0;left:0;width:260px;height:100%;background:#1a0b2e;z-index:2001;padding:20px;box-shadow:5px 0 20px rgba(0,0,0,0.5);">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+    <img src="logo10.png.jpeg" style="width:45px;height:45px;border-radius:50%;object-fit:cover;">
+    <b style="font-size:20px;color:white;">Vaiper 💜</b>
+    <button onclick="toggleMenu()" ontouchstart="toggleMenu()" style="margin-left:auto;background:white;border:none;padding:6px 12px;border-radius:50%;cursor:pointer;">✕</button>
+  </div>
+  <button onclick="showTab('home');toggleMenu()" style="width:100%;padding:13px;border:none;border-radius:12px;background:rgba(255,255,255,0.12);color:white;text-align:left;margin-bottom:10px;font-size:16px;cursor:pointer;">💬 Chat</button>
+  <button onclick="showTab('ai');toggleMenu()" style="width:100%;padding:13px;border:none;border-radius:12px;background:rgba(255,255,255,0.12);color:white;text-align:left;margin-bottom:10px;font-size:16px;cursor:pointer;">🤖 AI Tools</button>
+  <button onclick="showTab('profile');toggleMenu()" style="width:100%;padding:13px;border:none;border-radius:12px;background:rgba(255,255,255,0.12);color:white;text-align:left;margin-bottom:10px;font-size:16px;cursor:pointer;">👤 Profile</button>
+  <button onclick="installApp();toggleMenu()" style="width:100%;padding:13px;border:none;border-radius:12px;background:rgba(255,255,255,0.12);color:white;text-align:left;margin-bottom:10px;font-size:16px;cursor:pointer;">📱 Install App</button>
+  <button onclick="logout()" style="width:100%;padding:13px;border:none;border-radius:12px;background:#ff3b30;color:white;text-align:left;font-size:16px;cursor:pointer;font-weight:bold;">🚪 Logout</button>
+</div>
+<script>
+window.toggleMenu = function(){
+  var m = document.getElementById('sideMenu');
+  var bg = document.getElementById('sideMenuBg');
+  if(!m) return;
+  if(m.style.display==='block'){ m.style.display='none'; if(bg) bg.style.display='none'; }
+  else{ m.style.display='block'; if(bg) bg.style.display='block'; }
+};
+function toggleMenu(){ return window.toggleMenu(); }
+function toggleChatMenu(){
+  var m = document.getElementById('chatMenu');
+  if(!m) return;
+  if(m.style.display==='none' || m.style.display===''){
+    m.style.display='flex';
+  } else {
+    m.style.display='none';
+  }
+}
+function aiBioProfile(){ if(typeof aiBio==='function') aiBio(); else alert('AI Bio - Profile lo Bio Input lo rayi mawa!'); }
+function openChat(chatUser){
+  if(typeof openChatUser==='function' && chatUser){
+    let id = typeof chatUser==='object' ? (chatUser.id||chatUser.username) : chatUser;
+    openChatUser(id);
+  }
+}
+</script>
+<script>
+setTimeout(()=>{ document.getElementById('splash').style.display='none'; }, 2100);
+</script>
+<script>
+function openChatFull(){
+  let box = document.getElementById('chatBox');
+  if(document.fullscreenElement){ document.exitFullscreen(); }
+  else { if(box.requestFullscreen) box.requestFullscreen(); else if(box.webkitRequestFullscreen) box.webkitRequestFullscreen(); }
+}
+</script>
+</body>
+</html>
