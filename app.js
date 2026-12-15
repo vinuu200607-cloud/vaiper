@@ -1,5 +1,4 @@
-
-// ===== VAIPER app.js - FULL + SEEN FIX =====
+// ===== VAIPER app.js - FULL + SEEN FIX + PROFILE + CROP + SCROLL FIX =====
 updateBadge(0);
 if("Notification" in window && Notification.permission !== "granted"){ Notification.requestPermission(); }
 function phoneNotify(title, msg, chatUser){
@@ -36,6 +35,11 @@ let msgs = JSON.parse(localStorage.getItem('vaiper_msgs') || '[]');
 function saveMsgs(){ localStorage.setItem('vaiper_msgs', JSON.stringify(msgs)); }
 let follows = JSON.parse(localStorage.getItem('vaiper_follows')||'[]');
 let posts = []; let selectedUser=null, isFollowing=false, isAIChat=false;
+// ✅ CROP + SCROLL FIX
+let cropper = null;
+function fixScroll(){ document.body.style.overflow='auto'; document.documentElement.style.overflow='auto'; let s=document.getElementById('splash'); if(s) s.style.display='none'; }
+setTimeout(fixScroll, 2500);
+function toggleMenu(){ var m=document.getElementById('sideMenu'); var bg=document.getElementById('sideMenuBg'); if(!m) return; if(m.style.display==='none'||m.style.display===''){ m.style.display='block'; if(bg) bg.style.display='block'; } else { m.style.display='none'; if(bg) bg.style.display='none'; } }
 function normalizeMsg(m){
   if(!m) return m;
   let from = m.from ?? m.sender ?? m.sender_id ?? m.from_id ?? m.fromName ?? '';
@@ -121,8 +125,8 @@ async function login(){ const username=document.getElementById('username').value
 function showLoginMode(){ document.getElementById('fullName').style.display='none'; document.getElementById('username').value=''; document.getElementById('password').value=''; document.getElementById('username').placeholder='Username'; document.getElementById('authMsg').style.color='#16a34a'; document.getElementById('authMsg').innerText='Welcome to Vaiper REAL! Login avvu 💜'; document.getElementById('signupBtn').style.display='none'; document.getElementById('loginBtn').innerText='Login to Vaiper 🚀'; document.getElementById('loginBtn').className='btn-3d'; }
 function showSignupMode(){ document.getElementById('fullName').style.display='block'; document.getElementById('username').placeholder='Username - Ex: vinu_07'; document.getElementById('signupBtn').style.display='block'; document.getElementById('loginBtn').innerText='Login 🚀'; document.getElementById('loginBtn').className='btn-3d-white'; document.getElementById('authMsg').innerText=''; }
 function logout(){localStorage.removeItem('vaiper_user');localStorage.removeItem('vaiper_selected');location.reload();}
-function showApp(){ document.getElementById('auth').style.display='none'; document.getElementById('main').style.display='block'; document.getElementById('myName').innerText=currentUser.name; document.getElementById('profName').innerText=currentUser.name+' @'+currentUser.username; document.getElementById('profBio').innerText=currentUser.bio; socket.emit('user-login', currentUser); loadUsers(); loadPosts(); loadProfile(); }
-function showTab(t){ ['home','ai','profile'].forEach(x=>{document.getElementById('tab-'+x).style.display=(x===t?'block':'none');}); if(t==='profile') loadProfile(); if(t==='home') loadPosts(); }
+function showApp(){ document.getElementById('auth').style.display='none'; document.getElementById('main').style.display='block'; fixScroll(); document.getElementById('myName').innerText=currentUser.name; document.getElementById('profName').innerText=currentUser.name+' @'+currentUser.username; document.getElementById('profBio').innerText=currentUser.bio || 'Vaiper Vibe ♥️'; socket.emit('user-login', currentUser); loadUsers(); loadPosts(); loadProfile(); }
+function showTab(t){ ['home','ai','profile'].forEach(x=>{document.getElementById('tab-'+x).style.display=(x===t?'block':'none');}); if(t==='profile') loadProfile(); if(t==='home') loadPosts(); fixScroll(); }
 async function loadUsers(){
   try{ const res = await fetch('/api/my-chats/' + currentUser.id); allUsers = await res.json(); }catch(e){}
   const q = (document.getElementById('searchUser')?.value || '').toLowerCase().trim();
@@ -147,7 +151,6 @@ function openChatUser(id){
   localStorage.setItem('vaiper_selected', String(selectedUser.id));
   isFollowing=follows.some(f=>String(f.from)===String(currentUser.id) && String(f.to)===String(id));
   document.getElementById('chatEmpty').style.display='none'; document.getElementById('chatActive').style.display='block';
-  // ✅ FIXED - Name / Username / Last Seen - Veru Veru
   document.getElementById('chatName').innerText = selectedUser.name;
   document.getElementById('chatStatus').innerText = '@' + selectedUser.username + ' • ' + (onlineUsersList.includes(selectedUser.username) ? 'Online 💚' : 'Offline ⚪');
   var lsEl = document.getElementById('chatLastSeen');
@@ -221,16 +224,38 @@ function sendPhoto(){ sendGallery(); }
 async function createPost(){ const text=document.getElementById('postText').value.trim(); if(!text) return alert('Emi rayaledhu!'); await fetch('/api/posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:Date.now(),user_id:currentUser.id,name:currentUser.name,username:currentUser.username,text,likes:0})}); document.getElementById('postText').value=''; loadPosts(); loadProfile(); }
 async function loadPosts(){ try{ const r=await fetch('/api/posts'); posts=await r.json(); }catch(e){} const html=posts.map(p=>`<div class="post"><b>${p.name}</b> <small>@${p.username}</small><p>${p.text}</p><button onclick="likePost('${p.id}',this)">❤️ ${p.likes} Like</button><button onclick="openChatUser('${p.user_id}')">💬 Chat</button></div>`).join('')||'<p>Post ledu! Mundhu Post pettu!</p>'; document.getElementById('posts').innerHTML=html; document.getElementById('myPosts').innerHTML=posts.filter(p=>String(p.user_id)===String(currentUser.id)).map(p=>`<div class="post"><p>${p.text}</p></div>`).join(''); }
 function likePost(id,btn){ const p=posts.find(x=>String(x.id)===String(id)); if(!p) return; p.likes++; btn.innerText='❤️ '+p.likes+' Liked!'; }
-function loadProfile(){ document.getElementById('profFollowers').innerText=follows.filter(f=>String(f.to)===String(currentUser.id)).length; document.getElementById('profFollowing').innerText=follows.filter(f=>String(f.from)===String(currentUser.id)).length; document.getElementById('profPosts').innerText=posts.filter(p=>String(p.user_id)===String(currentUser.id)).length; }
-async function saveProfileToDB(){
-  let bio = document.getElementById('bioInput').value || document.getElementById('profBio').innerText;
-  let pic = document.getElementById('myPic').src;
-  await fetch('/saveProfile', {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({ username: myUser, bio: bio, profile_pic: pic })
-  });
-  alert('MySQL lo Save Ayindhi Buji! 💜');
+// ✅ PROFILE - MYSQL NUNCHI LOAD + SAVE - FIXED
+async function loadProfile(){
+  document.getElementById('profFollowers').innerText=follows.filter(f=>String(f.to)===String(currentUser.id)).length;
+  document.getElementById('profFollowing').innerText=follows.filter(f=>String(f.from)===String(currentUser.id)).length;
+  document.getElementById('profPosts').innerText=posts.filter(p=>String(p.user_id)===String(currentUser.id)).length;
+  try{
+    const r = await fetch('/api/profile/' + currentUser.username);
+    const d = await r.json();
+    if(d && d.ok && d.user){
+      if(d.user.bio){ document.getElementById('profBio').innerText = d.user.bio; currentUser.bio = d.user.bio; }
+      if(d.user.profile_pic && d.user.profile_pic.length > 20 && !d.user.profile_pic.includes('logo10')){
+        document.getElementById('myPic').src = d.user.profile_pic; currentUser.profile_pic = d.user.profile_pic;
+      } else if(d.user.profile_pic && d.user.profile_pic.startsWith('/uploads/')){
+        document.getElementById('myPic').src = d.user.profile_pic;
+      }
+      localStorage.setItem('vaiper_user', JSON.stringify(currentUser));
+    }
+  }catch(e){ console.log('loadProfile fail', e.message); }
+}
+async function saveProfileToDB(picOverride){
+  if(!currentUser) return alert('Login avvu Buji!');
+  let bioInput = document.getElementById('bioInput');
+  let bio = (bioInput && bioInput.value.trim()) ? bioInput.value.trim() : document.getElementById('profBio').innerText;
+  let picEl = document.getElementById('myPic');
+  let pic = picOverride || (picEl ? picEl.src : '');
+  if(pic && pic.includes('logo10.png')) pic = currentUser.profile_pic || '';
+  try{
+    const res = await fetch('/saveProfile', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username: currentUser.username, bio: bio, profile_pic: pic }) });
+    const d = await res.json();
+    if(d.success){ document.getElementById('profBio').innerText = bio; currentUser.bio = bio; if(pic) currentUser.profile_pic = pic; localStorage.setItem('vaiper_user', JSON.stringify(currentUser)); alert('MySQL lo Save Ayindhi Buji! 💜'); }
+    else alert('Save Fail: ' + (d.msg||'try again'));
+  }catch(e){ alert('Save Fail Buji! Net check chey! ' + e.message); }
 }
 function saveBio(){ saveProfileToDB(); }
 function getAIReply(q){ q=q.toLowerCase(); if(q.includes('hi')||q.includes('hello')||q.includes('hey')) return 'Hi '+currentUser.name+'! 👋 Ela unnav? Nenu Vaiper AI! Joke kavala? Love advice? Cheppu! 💜'; if(q.includes('joke')) return '😂 Teacher: Homework enduku cheyaledhu? Student: Vaiper lo chat chesthunna Sir! 😂'; if(q.includes('love')||q.includes('crush')) return '❤️ Love Advice: Crush ki direct cheppaku! Mundhu Friend avvu, Care chupinchu!'; if(q.includes('sad')||q.includes('tension')) return 'Tension vaddu mawa! 💪 Song vinu, Friend tho matladu! Nenu unnanu! ✨'; if(q.includes('ela unnav')) return 'Nenu super mawa! 🔥 Nuvve cheppu - Nee day ela undhi? 💜'; if(q.includes('bye')) return 'Bye mawa! 👋 Malli ra! Vaiper lo wait chesthu untanu! 💜'; return 'Ardham ayindhi mawa! 🤖 "'+q+'" - Inka clear ga cheppu - Joke? Love? Status? 💜'; }
@@ -252,15 +277,36 @@ function aiStory(){ const s=['📖 Oka roju Vinu Vaiper create chesadu... Andaru
 function logoClick(){ alert('Vaiper 💜 REAL - Made by Vinu!'); if(currentUser) showTab('home'); }
 function installApp(){ alert('Install Vaiper: Browser menu -> Add to Home Screen 📱'); }
 if(currentUser){ socket.emit('user-login', currentUser); showApp(); }
+// ✅ UPLOAD + CROP - FIXED
 function uploadPic(){
-  let f = document.getElementById('picInput').files[0];
+  let inp = document.getElementById('picInput');
+  let f = inp ? inp.files[0] : null;
+  if(!f) return alert('Photo select chey Buji!');
   let r = new FileReader();
-  r.onload = async function(e){
-    document.getElementById('myPic').src = e.target.result;
-    await saveProfileToDB();
+  r.onload = function(e){
+    let cropBox = document.getElementById('cropBox');
+    let cropImg = document.getElementById('cropImg');
+    if(cropBox && cropImg && window.Cropper){
+      cropImg.src = e.target.result;
+      cropBox.style.display = 'block';
+      if(cropper) { try{ cropper.destroy(); }catch(err){} }
+      setTimeout(()=>{ cropper = new Cropper(cropImg, { aspectRatio: 1, viewMode: 1, dragMode: 'move', cropBoxMovable: true, cropBoxResizable: true }); }, 100);
+    } else {
+      document.getElementById('myPic').src = e.target.result;
+      saveProfileToDB(e.target.result);
+    }
   };
   r.readAsDataURL(f);
 }
+async function doCrop(){
+  if(!cropper) return alert('Crop load avvaledhu Buji!');
+  let canvas = cropper.getCroppedCanvas({ width: 300, height: 300 });
+  let pic = canvas.toDataURL('image/jpeg', 0.9);
+  document.getElementById('myPic').src = pic;
+  closeCrop();
+  await saveProfileToDB(pic);
+}
+function closeCrop(){ let b=document.getElementById('cropBox'); if(b) b.style.display='none'; if(cropper){ try{ cropper.destroy(); }catch(e){} cropper=null; } let inp=document.getElementById('picInput'); if(inp) inp.value=''; }
 let pendingDeleteId = null; let selectMode = false; let selectedMsgs = new Set();
 function toggleSelectMode(){ selectMode = !selectMode; selectedMsgs.clear(); let btn = document.getElementById('selectBtn'); if(btn) btn.innerText = selectMode ? 'Cancel ❌' : 'Select ✅'; let bar = document.getElementById('selectBar'); if(bar) bar.style.display = selectMode ? 'flex' : 'none'; loadMsgs(); }
 function toggleSelectMsg(time, el){ time = String(time); if(selectedMsgs.has(time)) selectedMsgs.delete(time); else selectedMsgs.add(time); loadMsgs(); updateSelectCount(); }
@@ -290,3 +336,4 @@ socket.on('ice-candidate', async (data) => { if(peerConn && data.candidate) { tr
 socket.on('call-ended', () => { endCall(); });
 let typingNotified = false; let msgInput = document.getElementById("msgText"); if(msgInput){ msgInput.addEventListener("input", function(){ if(!typingNotified){ typingNotified = true; showTyping(); setTimeout(function(){ typingNotified = false; }, 5000); } }); }
 function openChat(chatUser){ if(typeof openChatUser==='function' && chatUser){ let id = typeof chatUser==='object' ? (chatUser.id||chatUser.username) : chatUser; openChatUser(id); } }
+function toggleChatMenu(){ var m=document.getElementById('chatMenu'); if(!m) return; m.style.display = (m.style.display==='none'||m.style.display==='') ? 'flex' : 'none'; }
