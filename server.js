@@ -154,4 +154,7 @@ app.get('/api/profile/:username', async (req,res)=>{
   }catch(e){ res.json({ok:false, msg:e.message}); }
 });
 const PORT = process.env.PORT || 3000;
+app.get("/ping", (req, res) => {
+  res.send("OK");
+});
 server.listen(PORT, () => console.log('Vaiper Running 💜 Port:'+PORT+' | MySQL Connected ✅'));
