@@ -1,4 +1,4 @@
-// ===== VAIPER app.js - FULL + DUPLICATE FIX ✅ =====
+// ===== VAIPER app.js - FULL + SEEN FIX + PROFILE + CROP + SCROLL FIX =====
 updateBadge(0);
 if("Notification" in window && Notification.permission !== "granted"){ Notification.requestPermission(); }
 function phoneNotify(title, msg, chatUser){
@@ -35,17 +35,7 @@ let msgs = JSON.parse(localStorage.getItem('vaiper_msgs') || '[]');
 function saveMsgs(){ localStorage.setItem('vaiper_msgs', JSON.stringify(msgs)); }
 let follows = JSON.parse(localStorage.getItem('vaiper_follows')||'[]');
 let posts = []; let selectedUser=null, isFollowing=false, isAIChat=false;
-// ✅ DUPLICATE FIX - Id Set
-let seenMsgIds = new Set();
-let isSendingMsg = false;
-function isDuplicateMsg(nm){
-  // ID tho check - strongest
-  if(nm.id && seenMsgIds.has(String(nm.id))) return true;
-  if(nm.id) seenMsgIds.add(String(nm.id));
-  // Time + Text + From tho check
-  let exists = msgs.some(m => String(m.time)===String(nm.time) && String(m.text||'')===String(nm.text||'') && String(m.from||'')===String(nm.from||''));
-  return exists;
-}
+// ✅ CROP + SCROLL FIX
 let cropper = null;
 function fixScroll(){ document.body.style.overflow='auto'; document.documentElement.style.overflow='auto'; let s=document.getElementById('splash'); if(s) s.style.display='none'; }
 setTimeout(fixScroll, 2500);
@@ -62,10 +52,9 @@ function normalizeMsg(m){
   if(typeof replyTo === 'string' && replyTo){ replyTo = { from: m.fromName || 'User', text: replyTo }; }
   else if(replyTo && typeof replyTo === 'object'){ replyTo = { from: replyTo.from || replyTo.sender || replyTo.fromName || replyTo.name || 'User', text: replyTo.text || replyTo.message || replyTo.msg || '' }; }
   else replyTo = null;
-  return { id: m.id || null, from: from, to: to, text: text, time: time, image: m.image || m.photo || null, voice: m.voice || m.audio || null, fromName: m.fromName || m.name || '', reply_to: replyTo };
+  return { from: from, to: to, text: text, time: time, image: m.image || m.photo || null, voice: m.voice || m.audio || null, fromName: m.fromName || m.name || '', reply_to: replyTo };
 }
 msgs = msgs.map(normalizeMsg);
-msgs.forEach(m=>{ if(m.id) seenMsgIds.add(String(m.id)); });
 function isMine(m){ if(!currentUser) return false; let f = String(m.from || m.sender || ''); return f === String(currentUser.id) || f === String(currentUser.username||'') || f === String(currentUser.name||''); }
 let disappearSettings = JSON.parse(localStorage.getItem('vaiper_disappear') || '{}');
 function setDisappear(days){ if(!selectedUser) return; let key = String(currentUser.id) + '_' + String(selectedUser.id); disappearSettings[key] = Number(days); localStorage.setItem('vaiper_disappear', JSON.stringify(disappearSettings)); alert(days == 0 ? 'Disappearing OFF chesav mawa!' : days + ' Days tarwatha msgs disappear avuthayi!'); loadMsgs(); }
@@ -91,7 +80,7 @@ let lastAIBio='', lastAIStatus='';
 const EMOJIS=['😍','🔥','😂','💜','✨','🥰','😎','👋','❤️','😭','🤣','😘','😜','🤔','😇','😈','🙏','👑','🎉','🎂','🌹','💔','😴','🤯','🥳','👀','💪','🙌','😊','😢','😡','🤗','😋','🍕','🎮','🎵','⚽','🚀','💎','🌈','⭐','💯','👍','🙈','🐶','🐱'];
 function saveFollows(){ localStorage.setItem('vaiper_follows',JSON.stringify(follows)); }
 socket.on('online-users', (list) => { onlineUsersList.forEach(u => { if(!list.map(x=>x.username||x).includes(u)) lastSeenMap[u] = Date.now(); }); onlineUsersList = list.map(u => u.username || u); document.getElementById('onlineCount').innerText = list.length; if(currentUser) loadUsers(); fillVaiperUsers(); });
-socket.on('old-messages', (old) => { if(!Array.isArray(old)) return; old.forEach(o=>{ let nm = normalizeMsg(o); if(isDuplicateMsg(nm)) return; msgs.push(nm); }); saveMsgs(); if(selectedUser) loadMsgs(); });
+socket.on('old-messages', (old) => { if(!Array.isArray(old)) return; old.forEach(o=>{ let nm = normalizeMsg(o); let exists = msgs.some(m => String(m.time)===String(nm.time) && String(m.text||'')===String(nm.text||'') && String(m.from||'')===String(nm.from||'')); if(!exists) msgs.push(nm); }); saveMsgs(); if(selectedUser) loadMsgs(); });
 let lastSeenStatus = "Sent ✓";
 function updateSeenUI(text){ lastSeenStatus = text; let el = document.getElementById("seenText"); if(el) el.innerText = text; }
 function onMyMsgSent(){ updateSeenUI("Sent ✓"); }
@@ -113,16 +102,14 @@ function sendSeenSignal(){
     return otherList.includes(f) && meList.includes(t);
   });
   if(hasIncoming){ socket.emit('markSeen', { from: currentUser.id, to: selectedUser.id, time: Date.now() }); }
-});
+}
 socket.on('receive-message', (data) => {
   let nm = normalizeMsg(data);
-  // ✅ FIX - Naa Msg Nene Malli Add Cheyoddu! Nenu already sendMsg lo add chesa!
-  if(isMine(nm)) return;
-  if(isDuplicateMsg(nm)) return;
   let sender = allUsers.find(u => String(u.username)===String(nm.from) || String(u.id)===String(nm.from));
   let isCurrentChat = selectedUser && (String(selectedUser.username)===String(nm.from) || String(selectedUser.id)===String(nm.from));
   if(!isCurrentChat){ showVaiperNotify(nm.fromName||nm.from, nm.image ? '📷 Photo pampadu!' : nm.voice ? '🎤 Voice Message' : nm.text, sender?.pic || sender?.avatar || 'logo10.png.jpeg'); phoneNotify("Vaiper - Reply", nm.text || 'New Message', nm.from); }
-  msgs.push(nm); saveMsgs();
+  let exists = msgs.some(m => String(m.time)===String(nm.time) && String(m.text||'')===String(nm.text||'') && String(m.from||'')===String(nm.from||''));
+  if(!exists) msgs.push(nm); saveMsgs();
   if(selectedUser && !isAIChat){
     let f = String(nm.from||''); let t = String(nm.to||'');
     let meList=[String(currentUser.id), String(currentUser.username||''), String(currentUser.name||'')];
@@ -181,4 +168,7 @@ function loadMsgs(){
   if(!selectedUser) return;
   let list;
   if(isAIChat) list=msgs.filter(m=>(String(m.from)===String(currentUser.id)&&String(m.to)==="9999")||(String(m.from)==="0"&&String(m.to)==="9999"));
-  else list=msgs.filter(m=>{ let f=String(m.from||m.sender||''); let t=String(m.to||m.receiver||''); let meList=[String(currentUser.id), String(currentUser.username||''), String(currentUser.name||'')]; let otherList=[String(select
+  else list=msgs.filter(m=>{ let f=String(m.from||m.sender||''); let t=String(m.to||m.receiver||''); let meList=[String(currentUser.id), String(currentUser.username||''), String(currentUser.name||'')]; let otherList=[String(selectedUser.id), String(selectedUser.username||''), String(selectedUser.name||'')]; return (meList.includes(f) && otherList.includes(t)) || (meList.includes(t) && otherList.includes(f)); });
+  list=list.filter(m=>!isExpired(m));
+  document.getElementById('messages').innerHTML=list.map(m=>{
+    let isSel = selectedMsgs.has(String
