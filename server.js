@@ -153,5 +153,4 @@ app.get('/api/profile/:username', async (req,res)=>{
     res.json({ok:true, user: rows[0]});
   }catch(e){ res.json({ok:false, msg:e.message}); }
 });
-});
 server.listen(PORT, () => console.log('Vaiper Running 💜 Port:'+PORT+' | MySQL Connected ✅'));
