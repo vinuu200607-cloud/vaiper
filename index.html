@@ -346,50 +346,8 @@ function openChatFull(){
 }
 </script>
 
-<script>
-// ✅ DIRECT LOGIN / SIGNUP - app.js fail ayina kuda work avuthundhi!
-async function loginDirect(){
-  let u = document.getElementById('username')?.value?.trim()?.toLowerCase();
-  let p = document.getElementById('password')?.value?.trim();
-  if(!u || !p){ alert('Username + Password ivvu Buji!'); return; }
-  try{
-    let res = await fetch('/api/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:u, password:p})});
-    let d = await res.json();
-    if(!d.ok){ alert(d.msg || 'Wrong!'); return; }
-    localStorage.setItem('vaiper_user', JSON.stringify(d.user));
-    alert('Login Success Buji! 💜');
-    location.reload();
-  }catch(e){ alert('Server Down Buji! Render lo Green Tick undha chudu! ' + e.message); }
-}
-async function signupDirect(){
-  let n = document.getElementById('fullName')?.value?.trim();
-  let u = document.getElementById('username')?.value?.trim()?.toLowerCase();
-  let p = document.getElementById('password')?.value?.trim();
-  if(!n || !u || !p){ alert('Anni fill chey Buji!'); return; }
-  try{
-    let res = await fetch('/api/signup', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name:n, username:u, password:p})});
-    let d = await res.json();
-    if(!d.ok){ alert(d.msg); return; }
-    alert('Signup Success! Ippudu Login avvu Buji! 🎉');
-  }catch(e){ alert('Server Down! ' + e.message); }
-}
-// Button ni text tho pattukuntunnam - ID thappu unna kuda work avuthundhi!
-setTimeout(()=>{
-  document.querySelectorAll('button').forEach(btn=>{
-    let t = btn.innerText.toLowerCase();
-    if(t.includes('login')){
-      btn.type='button';
-      btn.onclick = (e)=>{ e.preventDefault(); loginDirect(); };
-    }
-    if(t.includes('sign') || t.includes('signup') || t.includes('create')){
-      btn.type='button';
-      btn.onclick = (e)=>{ e.preventDefault(); signupDirect(); };
-    }
-  });
-  console.log('Login Fix Applied ✅');
-}, 500);
-</script>
-</body>
+
+
  
 </body>
 </html>
